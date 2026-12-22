@@ -26,6 +26,7 @@
       --gold-soft: #F8F2E7;
       --pms: #8D7E91;
       --pms-soft: #F2EFF3;
+      --intimacy: #5D7A96;
       --bg: #FAF7F4;
       --surface: #FFFFFF;
       --surface-alt: #FBF8F5;
@@ -213,6 +214,12 @@
     .chip.active-gold {
       background: var(--gold); border-color: var(--gold); color: #FFF;
     }
+    .chip.active-int {
+      background: var(--intimacy); border-color: var(--intimacy); color: #FFF;
+    }
+    .chip.active-int-none {
+      background: #EFE9E4; border-color: #CFC4BC; color: var(--text);
+    }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
     .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .toggle-row {
@@ -261,6 +268,16 @@
     .dot-ovul { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); }
     .dot-log { width: 4px; height: 4px; border-radius: 50%; background: var(--text-sub); opacity: 0.7; }
     .cal-cell.period .dot-log { background: rgba(255,255,255,0.88); }
+    .dot-int { width: 5px; height: 5px; border-radius: 50%; background: var(--intimacy); }
+    .dot-int.unprot { background: transparent; border: 1.5px solid var(--intimacy); width: 6px; height: 6px; }
+    .cal-cell.period .dot-int { background: #FFFFFF; box-shadow: 0 0 0 1px rgba(46,41,39,0.22); }
+    .cal-cell.period .dot-int.unprot { background: transparent; border-color: #FFFFFF; box-shadow: none; }
+    .cal-privacy-stat {
+      margin-top: 8px; padding: 8px 11px; border-radius: 11px;
+      background: #F1F4F7; border: 1px solid #D7DFE7;
+      font-size: 12px; color: #3D556C; font-weight: 600;
+      text-align: center;
+    }
     .legend {
       display: flex; flex-wrap: wrap; gap: 9px 13px;
       margin-top: 14px; padding-top: 12px; border-top: 1px solid #F0EAE5;
@@ -482,7 +499,17 @@
           <span><i class="leg-dot" style="background:var(--gold);border-radius:50%"></i>배란 예정</span>
           <span><i class="leg-dot" style="background:var(--pms-soft);border:1px solid #DCD4E1"></i>PMS</span>
           <span><i class="leg-dot" style="background:var(--text-sub);border-radius:50%;width:6px;height:6px;"></i>상세 기록</span>
+          <span class="hidden" id="legIntimacy"><i class="leg-dot" style="background:var(--intimacy);border-radius:50%;width:7px;height:7px;"></i>관계(피임·있음)</span>
+          <span class="hidden" id="legIntimacyUnprot"><i class="leg-dot" style="background:transparent;border:1.5px solid var(--intimacy);border-radius:50%;width:7px;height:7px;"></i>관계(비피임)</span>
         </div>
+        <div class="toggle-row" style="margin-top:10px;padding:10px 0 2px;border-top:1px solid #F0EAE5;border-bottom:none;">
+          <div>
+            <div class="toggle-title" style="font-size:12.5px;">달력에 관계 기록 표시 <span class="lock-badge" style="padding:1px 6px;font-size:10px;vertical-align:middle;">🔒 기기 내</span></div>
+            <div class="toggle-sub">기본 숨김 · 켜면 중립 색상 점과 월별 횟수 표시</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="calShowIntimacyToggle" /><span class="slider"></span></label>
+        </div>
+        <div class="cal-privacy-stat hidden" id="calIntimacyStat"></div>
         <p class="helper" style="text-align:center;margin-top:10px;">날짜를 누르면 생리 시작·종료 지정 및 비공개 기록을 바로 편집할 수 있어요.</p>
       </section>
     </main>
@@ -599,7 +626,7 @@
         <div class="preview-box" id="payloadPreviewBox"></div>
         <div class="excluded-box">
           <strong>절대 외부로 전송되지 않는 항목 (기기 내 보관)</strong><br />
-          증상 태그, 기분, 생리량, 기초체온(BBT), 배란 테스트(LH), 개인 메모
+          증상 태그, 기분, 생리량, 관계 기록, 기초체온(BBT), 배란 테스트(LH), 개인 메모
         </div>
       </section>
 
@@ -809,6 +836,19 @@
         { k: 'high', label: '진해짐' },
         { k: 'peak', label: '피크' }
       ];
+      const INTIMACY_OPTS = [
+        { k: '', label: '미기록' },
+        { k: 'protected', label: '피임' },
+        { k: 'unprotected', label: '비피임' },
+        { k: 'yes', label: '있음' }
+      ];
+
+      function normalizeIntimacy(v) {
+        if (v === true) return 'yes';
+        const s = String(v || '').trim();
+        if (s === 'protected' || s === 'unprotected' || s === 'yes') return s;
+        return '';
+      }
 
       function defaultState() {
         return {
@@ -828,7 +868,8 @@
             notifyTime: '09:00',
             shareFertile: true,
             shareStats: true,
-            shareMessage: true
+            shareMessage: true,
+            showIntimacyOnCal: false
           },
           cycles: [],
           logs: {},
@@ -928,6 +969,7 @@
         s.avgPeriod = clamp(Number(s.avgPeriod) || 5, 1, 12);
         s.lutealLength = clamp(Number(s.lutealLength) || 14, 10, 18);
         s.pmsDays = clamp(Number(s.pmsDays) || 5, 1, 14);
+        s.showIntimacyOnCal = Boolean(s.showIntimacyOnCal);
         if (!Array.isArray(s.customTags) || s.customTags.length === 0) {
           s.customTags = DEFAULT_TAGS.slice();
         } else {
@@ -965,6 +1007,7 @@
             mood: String(v.mood || ''),
             bbt: (v.bbt !== null && v.bbt !== undefined && v.bbt !== '' && isFinite(Number(v.bbt))) ? Number(v.bbt) : null,
             lh: String(v.lh || ''),
+            intimacy: normalizeIntimacy(v.intimacy),
             memo: String(v.memo || '')
           };
         }
@@ -1330,7 +1373,8 @@
 
       /* --- Log Editor Component (Reusable for Today & Calendar Modal) --- */
       function buildLogEditorHtml(ymd, prefix) {
-        const rec = state.logs[ymd] || { flow: '', symptoms: [], mood: '', bbt: null, lh: '', memo: '' };
+        const rec = state.logs[ymd] || { flow: '', symptoms: [], mood: '', bbt: null, lh: '', intimacy: '', memo: '' };
+        const intVal = normalizeIntimacy(rec.intimacy);
         const tags = state.settings.customTags;
 
         return `
@@ -1373,6 +1417,16 @@
             </div>
           </div>
           <div class="field">
+            <label class="f-label">관계 기록 <span style="font-weight:500;color:var(--text-muted);">(기기 내 보관 · 외부 전송 안 됨)</span></label>
+            <div class="chip-group" data-group="${prefix}-intimacy">
+              ${INTIMACY_OPTS.map((o) => {
+                let cls = 'chip';
+                if (intVal === o.k) cls += (o.k === '' ? ' active-int-none' : ' active-int');
+                return `<button type="button" class="${cls}" data-val="${o.k}">${o.label}</button>`;
+              }).join('')}
+            </div>
+          </div>
+          <div class="field">
             <label class="f-label" for="${prefix}-memo">개인 메모</label>
             <textarea id="${prefix}-memo" rows="2" placeholder="나만 보는 메모 (외부 전송 안 됨)">${escapeHtml(rec.memo)}</textarea>
           </div>
@@ -1402,12 +1456,29 @@
             btn.classList.add('active-gold');
           });
         });
+        container.querySelectorAll(`[data-group="${prefix}-intimacy"] .chip`).forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const wasActiveInt = btn.dataset.val !== '' && btn.classList.contains('active-int');
+            container.querySelectorAll(`[data-group="${prefix}-intimacy"] .chip`).forEach((b) => {
+              b.classList.remove('active-int', 'active-int-none');
+            });
+            if (wasActiveInt) {
+              const noneBtn = container.querySelector(`[data-group="${prefix}-intimacy"] .chip[data-val=""]`);
+              if (noneBtn) noneBtn.classList.add('active-int-none');
+            } else if (btn.dataset.val === '') {
+              btn.classList.add('active-int-none');
+            } else {
+              btn.classList.add('active-int');
+            }
+          });
+        });
       }
 
       function readLogEditor(container, prefix) {
         const flowBtn = container.querySelector(`[data-group="${prefix}-flow"] .chip.active`);
         const moodBtn = container.querySelector(`[data-group="${prefix}-mood"] .chip.active-sage`);
         const lhBtn = container.querySelector(`[data-group="${prefix}-lh"] .chip.active-gold`);
+        const intBtn = container.querySelector(`[data-group="${prefix}-intimacy"] .chip.active-int`);
         const syms = Array.from(container.querySelectorAll(`[data-group="${prefix}-sym"] .chip.active`)).map((b) => b.dataset.val);
         const bbtRaw = el(`${prefix}-bbt`).value.trim();
         const bbtVal = bbtRaw !== '' && isFinite(Number(bbtRaw)) ? Number(bbtRaw) : null;
@@ -1418,22 +1489,35 @@
           symptoms: syms,
           bbt: bbtVal,
           lh: lhBtn ? lhBtn.dataset.val : '',
+          intimacy: intBtn ? normalizeIntimacy(intBtn.dataset.val) : '',
           memo
         };
       }
 
-      function hasLogContent(rec) {
+      function hasGeneralLogContent(rec) {
         if (!rec) return false;
         return Boolean(rec.flow || rec.mood || (rec.symptoms && rec.symptoms.length) || rec.bbt !== null || rec.lh || rec.memo);
       }
 
+      function hasIntimacyLog(rec) {
+        return Boolean(rec && normalizeIntimacy(rec.intimacy));
+      }
+
+      function hasLogContent(rec) {
+        return hasGeneralLogContent(rec) || hasIntimacyLog(rec);
+      }
+
       function saveDayLog(ymd, rec) {
-        const prevHadLhOrBbt = state.logs[ymd] && (state.logs[ymd].lh || state.logs[ymd].bbt !== null);
+        const prev = state.logs[ymd] || null;
+        const prevLh = prev ? (prev.lh || '') : '';
+        const prevBbt = prev && prev.bbt !== null && prev.bbt !== undefined ? prev.bbt : null;
+        const nextLh = rec.lh || '';
+        const nextBbt = rec.bbt !== null && rec.bbt !== undefined ? rec.bbt : null;
         if (hasLogContent(rec)) state.logs[ymd] = rec;
         else delete state.logs[ymd];
-        const nowHasLhOrBbt = Boolean(rec.lh || rec.bbt !== null);
-        // 민감정보는 절대 전송하지 않되, LH/BBT 보정으로 예측일이 바뀔 때만 요약 날짜 동기화
-        const needSync = Boolean(state.settings.useLhBbtCorrection && (prevHadLhOrBbt || nowHasLhOrBbt));
+        // 민감정보(관계 기록 포함)는 절대 전송하지 않으며, LH/BBT가 실제로 변경된 경우에만 예측일 요약 동기화
+        const lhBbtChanged = prevLh !== nextLh || prevBbt !== nextBbt;
+        const needSync = Boolean(state.settings.useLhBbtCorrection && lhBbtChanged);
         afterDataChange(needSync);
       }
 
@@ -1544,6 +1628,11 @@
         const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
         const today = todayYmd();
         const ovSet = new Set(pred.ovulationDates);
+        const showInt = Boolean(state.settings.showIntimacyOnCal);
+
+        el('calShowIntimacyToggle').checked = showInt;
+        el('legIntimacy').classList.toggle('hidden', !showInt);
+        el('legIntimacyUnprot').classList.toggle('hidden', !showInt);
 
         let html = '';
         for (let i = 0; i < firstDay; i++) html += '<button class="cal-cell empty" type="button"></button>';
@@ -1556,9 +1645,14 @@
           else if (inAnyRange(ymd, pred.pmsRanges)) cls.push('pms');
           if (ymd === today) cls.push('today');
 
+          const rec = state.logs[ymd];
           const dots = [];
           if (ovSet.has(ymd)) dots.push('<span class="dot-ovul"></span>');
-          if (hasLogContent(state.logs[ymd])) dots.push('<span class="dot-log"></span>');
+          if (hasGeneralLogContent(rec)) dots.push('<span class="dot-log"></span>');
+          if (showInt && hasIntimacyLog(rec)) {
+            const iv = normalizeIntimacy(rec.intimacy);
+            dots.push(`<span class="dot-int${iv === 'unprotected' ? ' unprot' : ''}"></span>`);
+          }
 
           html += `<button type="button" class="${cls.join(' ')}" data-date="${ymd}">${d}${dots.length ? `<div class="cal-dots">${dots.join('')}</div>` : ''}</button>`;
         }
@@ -1567,6 +1661,42 @@
         grid.querySelectorAll('.cal-cell[data-date]').forEach((btn) => {
           btn.addEventListener('click', () => openDateModal(btn.dataset.date));
         });
+
+        const statEl = el('calIntimacyStat');
+        if (!showInt) {
+          statEl.classList.add('hidden');
+          statEl.textContent = '';
+        } else {
+          const monthPrefix = `${calYear}-${pad(calMonth + 1)}-`;
+          let mTotal = 0, mProt = 0, mUnprot = 0, mYes = 0;
+          let cycleTotal = 0;
+          const nowDt = new Date();
+          const isCurrentMonth = calYear === nowDt.getFullYear() && calMonth === nowDt.getMonth();
+          for (const k of Object.keys(state.logs)) {
+            const iv = normalizeIntimacy(state.logs[k] && state.logs[k].intimacy);
+            if (!iv) continue;
+            if (k.startsWith(monthPrefix)) {
+              mTotal += 1;
+              if (iv === 'protected') mProt += 1;
+              else if (iv === 'unprotected') mUnprot += 1;
+              else mYes += 1;
+            }
+            if (pred.hasData && pred.latest && k >= pred.latest.start && k <= today) {
+              cycleTotal += 1;
+            }
+          }
+          const parts = [];
+          if (mProt) parts.push(`피임 ${mProt}`);
+          if (mUnprot) parts.push(`비피임 ${mUnprot}`);
+          if (mYes) parts.push(`있음 ${mYes}`);
+          let text = `${calMonth + 1}월 관계 기록 ${mTotal}회`;
+          if (parts.length) text += ` (${parts.join(' · ')})`;
+          if (isCurrentMonth && pred.hasData && pred.latest) {
+            text += `  |  이번 주기 ${cycleTotal}회`;
+          }
+          statEl.textContent = text;
+          statEl.classList.remove('hidden');
+        }
       }
 
       function buildPartnerUrl() {
@@ -1857,7 +1987,11 @@
       el('saveTodayLogBtn').addEventListener('click', () => {
         const rec = readLogEditor(el('todayLogEditor'), 'today');
         saveDayLog(todayYmd(), rec);
-        toast('오늘 컨디션 기록을 기기 내에 저장했어요.');
+        if (hasIntimacyLog(rec) && !state.settings.showIntimacyOnCal) {
+          toast('기기 내에 저장했어요. (달력 점은 달력 탭에서 켤 수 있어요)');
+        } else {
+          toast('오늘 컨디션 기록을 기기 내에 저장했어요.');
+        }
       });
 
       document.querySelectorAll('.note-preset').forEach((b) => {
@@ -1882,6 +2016,11 @@
         const now = new Date(); calYear = now.getFullYear(); calMonth = now.getMonth();
         renderCalendar(computePredictions());
       });
+      el('calShowIntimacyToggle').addEventListener('change', () => {
+        state.settings.showIntimacyOnCal = el('calShowIntimacyToggle').checked;
+        saveStateLocal();
+        renderCalendar(computePredictions());
+      });
 
       el('closeDateModal').addEventListener('click', () => el('dateModal').classList.remove('open'));
       el('dateModal').addEventListener('click', (e) => { if (e.target === el('dateModal')) el('dateModal').classList.remove('open'); });
@@ -1890,7 +2029,11 @@
         const rec = readLogEditor(el('modalLogEditor'), 'modal');
         saveDayLog(modalDate, rec);
         el('dateModal').classList.remove('open');
-        toast(`${fmtShort(modalDate)} 기록을 저장했어요.`);
+        if (hasIntimacyLog(rec) && !state.settings.showIntimacyOnCal) {
+          toast(`${fmtShort(modalDate)} 기록 저장 (달력 점은 하단 토글에서 표시)`);
+        } else {
+          toast(`${fmtShort(modalDate)} 기록을 저장했어요.`);
+        }
       });
 
       el('addCycleBtn').addEventListener('click', () => openCycleModal(null));
