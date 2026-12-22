@@ -1,0 +1,27 @@
+{
+  "id": "./partner.html",
+  "name": "리듬 노트 · 공유",
+  "short_name": "리듬공유",
+  "description": "리듬 노트 파트너 전용 읽기 전용 요약 뷰",
+  "lang": "ko",
+  "start_url": "./partner.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF7F4",
+  "theme_color": "#7C9683",
+  "icons": [
+    {
+      "src": "./icons/partner-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/partner-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

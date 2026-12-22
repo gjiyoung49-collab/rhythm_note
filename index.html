@@ -1,0 +1,2058 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#C97B6E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="리듬노트" />
+  <title>리듬 노트</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <style>
+    :root {
+      --rose: #C97B6E;
+      --rose-deep: #A65C50;
+      --rose-soft: #F7ECE9;
+      --sage: #7C9683;
+      --sage-deep: #58725F;
+      --sage-soft: #EDF2EE;
+      --gold: #C49A5A;
+      --gold-soft: #F8F2E7;
+      --pms: #8D7E91;
+      --pms-soft: #F2EFF3;
+      --bg: #FAF7F4;
+      --surface: #FFFFFF;
+      --surface-alt: #FBF8F5;
+      --border: #E8E0DA;
+      --text: #2E2927;
+      --text-sub: #6C635F;
+      --text-muted: #988F8A;
+      --radius: 20px;
+      --shadow: 0 6px 24px rgba(46, 41, 39, 0.045);
+      --nav-h: 66px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .app {
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: calc(14px + env(safe-area-inset-top)) 15px calc(var(--nav-h) + 28px + env(safe-area-inset-bottom));
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding: 2px 2px 0;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 11px;
+      background: var(--rose);
+      display: grid; place-items: center;
+      box-shadow: 0 4px 12px rgba(201,123,110,0.28);
+    }
+    .brand-name { font-size: 17px; font-weight: 800; letter-spacing: -0.025em; }
+    .brand-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 1px; }
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 10px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 600;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text-sub); cursor: pointer;
+    }
+    .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: #C8BFB8; }
+    .sync-dot.ok { background: var(--sage); }
+    .sync-dot.busy { background: var(--gold); animation: pulse 1s ease-in-out infinite; }
+    .sync-dot.err { background: var(--rose); }
+    @keyframes pulse { 50% { opacity: 0.4; } }
+
+    /* Cards & Typography */
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 13px;
+      box-shadow: var(--shadow);
+    }
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 12px;
+    }
+    .card-title { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; margin: 0; }
+    .lock-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 600;
+      padding: 3px 8px; border-radius: 999px;
+      background: #F4EFEA; color: var(--text-sub);
+    }
+    .share-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 600;
+      padding: 3px 8px; border-radius: 999px;
+      background: var(--sage-soft); color: var(--sage-deep);
+    }
+    .muted { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+    .helper { font-size: 12.5px; color: var(--text-sub); line-height: 1.55; margin: 6px 0 0; }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(155deg, #FFFFFF 0%, #FAF0EC 100%);
+      border-color: #ECDAD4;
+      padding: 20px;
+    }
+    .hero.sage-tint {
+      background: linear-gradient(155deg, #FFFFFF 0%, #F1F5F2 100%);
+      border-color: #D8E3DA;
+    }
+    .hero.pms-tint {
+      background: linear-gradient(155deg, #FFFFFF 0%, #F4F1F5 100%);
+      border-color: #E3DCE6;
+    }
+    .badge-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 700;
+      padding: 5px 11px; border-radius: 999px;
+      background: var(--rose-soft); color: var(--rose-deep);
+    }
+    .badge.sage { background: var(--sage-soft); color: var(--sage-deep); }
+    .badge.gold { background: var(--gold-soft); color: #8A6A33; }
+    .badge.pms { background: var(--pms-soft); color: #6B5C70; }
+    .day-pill { font-size: 12px; font-weight: 600; color: var(--text-sub); }
+    .hero-main { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.18; margin: 2px 0 5px; }
+    .hero-sub { font-size: 13.5px; color: var(--text-sub); margin-bottom: 14px; }
+    .progress-track {
+      position: relative; height: 9px; border-radius: 999px;
+      background: rgba(46,41,39,0.07); overflow: hidden; margin-bottom: 14px;
+    }
+    .progress-fill {
+      height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, var(--rose), #D99A8E);
+      transition: width 0.35s ease;
+    }
+    .hero-actions { display: flex; gap: 8px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: none; border-radius: 13px; padding: 11px 15px;
+      font-size: 13.5px; font-weight: 700; font-family: inherit;
+      cursor: pointer; transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-block { width: 100%; }
+    .btn-rose { background: var(--rose); color: #FFF; }
+    .btn-rose:hover { background: var(--rose-deep); }
+    .btn-sage { background: var(--sage); color: #FFF; }
+    .btn-sage:hover { background: var(--sage-deep); }
+    .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .btn-soft { background: var(--rose-soft); color: var(--rose-deep); }
+    .btn-sage-soft { background: var(--sage-soft); color: var(--sage-deep); }
+    .btn-danger-soft { background: #FBECE9; color: #9E4337; }
+    .btn-sm { padding: 8px 11px; font-size: 12.5px; border-radius: 10px; }
+
+    .mini-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 8px; margin-bottom: 13px;
+    }
+    .strip-item {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 15px; padding: 11px 10px; text-align: center;
+    }
+    .strip-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+    .strip-val { font-size: 13px; font-weight: 700; letter-spacing: -0.02em; }
+    .strip-tag { font-size: 10px; color: var(--sage-deep); margin-top: 2px; font-weight: 600; }
+
+    /* Form Controls & Chips */
+    .field { margin-bottom: 13px; }
+    .field:last-child { margin-bottom: 0; }
+    label.f-label {
+      display: block; font-size: 12px; font-weight: 700;
+      color: var(--text-sub); margin-bottom: 6px;
+    }
+    input[type="text"], input[type="date"], input[type="time"], input[type="number"],
+    input[type="url"], input[type="password"], textarea, select {
+      width: 100%; border: 1px solid var(--border); background: var(--surface-alt);
+      border-radius: 12px; padding: 10px 12px;
+      font-size: 13.5px; font-family: inherit; color: var(--text);
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none; border-color: var(--rose); background: #FFF;
+    }
+    .chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      border: 1px solid var(--border); background: var(--surface-alt);
+      color: var(--text-sub); border-radius: 999px;
+      padding: 7px 12px; font-size: 12.5px; font-weight: 600;
+      font-family: inherit; cursor: pointer;
+    }
+    .chip.active {
+      background: var(--rose); border-color: var(--rose); color: #FFF;
+    }
+    .chip.active-sage {
+      background: var(--sage); border-color: var(--sage); color: #FFF;
+    }
+    .chip.active-gold {
+      background: var(--gold); border-color: var(--gold); color: #FFF;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 0; border-bottom: 1px solid #F2ECE7;
+    }
+    .toggle-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .toggle-title { font-size: 13.5px; font-weight: 600; }
+    .toggle-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+    .switch { position: relative; width: 44px; height: 25px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; inset: 0; cursor: pointer;
+      background: #D9CFC8; border-radius: 999px; transition: 0.2s;
+    }
+    .slider::before {
+      content: ""; position: absolute; height: 19px; width: 19px;
+      left: 3px; top: 3px; background: #FFF; border-radius: 50%;
+      transition: 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.18);
+    }
+    .switch input:checked + .slider { background: var(--sage); }
+    .switch input:checked + .slider::before { transform: translateX(19px); }
+
+    /* Calendar */
+    .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .cal-title { font-size: 16.5px; font-weight: 800; letter-spacing: -0.02em; }
+    .cal-nav { display: flex; gap: 5px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+    .cal-dow { font-size: 11px; font-weight: 700; color: var(--text-muted); padding-bottom: 6px; }
+    .cal-dow.sun { color: #C27B70; }
+    .cal-cell {
+      height: 46px; border-radius: 13px; border: none; background: transparent;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 13.5px; font-weight: 600; color: var(--text);
+      font-family: inherit; cursor: pointer; position: relative;
+    }
+    .cal-cell.empty { visibility: hidden; pointer-events: none; }
+    .cal-cell.period { background: var(--rose); color: #FFF; }
+    .cal-cell.pred { background: var(--rose-soft); color: var(--rose-deep); border: 1.5px dashed rgba(201,123,110,0.65); }
+    .cal-cell.fertile { background: var(--sage-soft); color: var(--sage-deep); }
+    .cal-cell.pms { background: var(--pms-soft); color: #6B5C70; }
+    .cal-cell.today { outline: 2px solid var(--text); outline-offset: -2px; font-weight: 800; }
+    .cal-dots {
+      position: absolute; bottom: 5px; display: flex; gap: 3px; align-items: center;
+    }
+    .dot-ovul { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); }
+    .dot-log { width: 4px; height: 4px; border-radius: 50%; background: var(--text-sub); opacity: 0.7; }
+    .cal-cell.period .dot-log { background: rgba(255,255,255,0.88); }
+    .legend {
+      display: flex; flex-wrap: wrap; gap: 9px 13px;
+      margin-top: 14px; padding-top: 12px; border-top: 1px solid #F0EAE5;
+      font-size: 11.5px; color: var(--text-sub);
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .leg-dot { width: 10px; height: 10px; border-radius: 4px; display: inline-block; }
+
+    /* Stats & Lists */
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 13px; }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px;
+    }
+    .kpi-label { font-size: 11.5px; color: var(--text-muted); margin-bottom: 4px; }
+    .kpi-val { font-size: 20px; font-weight: 800; letter-spacing: -0.025em; }
+    .cycle-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 0; border-bottom: 1px solid #F2ECE7; gap: 8px;
+    }
+    .cycle-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .cycle-dates { font-size: 13.5px; font-weight: 700; }
+    .cycle-meta { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+    .preview-box {
+      background: #2C2826; color: #EFE8E3;
+      border-radius: 13px; padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px; line-height: 1.5;
+      overflow-x: auto; max-height: 190px; white-space: pre-wrap; word-break: break-all;
+    }
+    .excluded-box {
+      background: var(--rose-soft); border: 1px solid #EAD2CB;
+      border-radius: 12px; padding: 10px 12px;
+      font-size: 12px; color: var(--rose-deep); line-height: 1.5; margin-top: 10px;
+    }
+    .share-url-box {
+      background: var(--sage-soft); border: 1px solid #CEDCD2;
+      border-radius: 12px; padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px; color: var(--sage-deep);
+      word-break: break-all; margin: 8px 0 10px;
+    }
+    .tag-mgr-item {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: #F4EFEA; border: 1px solid var(--border);
+      border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 600;
+    }
+    .tag-del {
+      border: none; background: none; color: var(--text-muted);
+      font-size: 13px; cursor: pointer; padding: 0 2px; line-height: 1;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed; left: 50%; transform: translateX(-50%);
+      bottom: 0; width: 100%; max-width: 480px;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      z-index: 40;
+    }
+    .nav-btn {
+      border: none; background: none; padding: 8px 4px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; color: var(--text-muted);
+      font-size: 11px; font-weight: 600; font-family: inherit;
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--rose); font-weight: 700; }
+
+    /* Modal / Bottom Sheet */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(46, 41, 39, 0.42);
+      z-index: 60; display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%; max-width: 480px; max-height: 86vh; overflow-y: auto;
+      background: var(--surface);
+      border-radius: 24px 24px 0 0;
+      padding: 18px 18px calc(24px + env(safe-area-inset-bottom));
+      box-shadow: 0 -10px 36px rgba(0,0,0,0.12);
+    }
+    .sheet-handle { width: 38px; height: 4px; border-radius: 999px; background: #DED5CE; margin: 0 auto 14px; }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .sheet-title { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+    .close-x {
+      width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text-sub); font-size: 16px; cursor: pointer;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; left: 50%; bottom: calc(var(--nav-h) + 18px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(12px);
+      background: #2E2927; color: #FAF7F4;
+      padding: 10px 16px; border-radius: 999px;
+      font-size: 13px; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: 0.22s ease;
+      z-index: 90; max-width: 90vw; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .hidden { display: none !important; }
+    .notice-banner {
+      background: var(--sage-soft); border: 1px solid #C8DACD;
+      color: var(--sage-deep); border-radius: 14px;
+      padding: 11px 13px; font-size: 12.5px; line-height: 1.5;
+      margin-bottom: 13px;
+    }
+    .key-warn {
+      font-size: 11.5px; color: var(--rose-deep);
+      background: var(--rose-soft); border-radius: 10px;
+      padding: 8px 11px; margin-top: 8px; line-height: 1.45;
+    }
+    .chart-wrap { width: 100%; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M16.5 4.8A8 8 0 1 0 19.2 15.5A6.3 6.3 0 1 1 16.5 4.8Z" fill="#FAF7F4"/>
+            <circle cx="16.4" cy="9.2" r="2" fill="#FAF7F4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">리듬 노트</div>
+          <div class="brand-sub" id="headerDateSub">오늘</div>
+        </div>
+      </div>
+      <button class="sync-pill" id="headerSyncBtn" type="button" aria-label="동기화 상태">
+        <span class="sync-dot" id="headerSyncDot"></span>
+        <span id="headerSyncLabel">로컬 전용</span>
+      </button>
+    </header>
+
+    <div class="notice-banner hidden" id="migrationBanner"></div>
+
+    <!-- ==================== TAB 1: 오늘 ==================== -->
+    <main class="tab-pane active" id="tab-today">
+      <section class="card hero" id="todayHero">
+        <div class="badge-row">
+          <span class="badge" id="todayPhaseBadge">시작 대기</span>
+          <span class="day-pill" id="todayCycleDay"></span>
+        </div>
+        <div class="hero-main" id="todayHeroMain">첫 기록을 시작해요</div>
+        <div class="hero-sub" id="todayHeroSub">최근 생리 시작일을 기록하면 다음 예정일과 가임기를 계산해 드려요.</div>
+        <div class="progress-track"><div class="progress-fill" id="todayProgress" style="width:0%"></div></div>
+        <div class="hero-actions" id="todayHeroActions"></div>
+      </section>
+
+      <section class="mini-strip" id="todayStrip">
+        <div class="strip-item">
+          <div class="strip-label">예상 가임기</div>
+          <div class="strip-val" id="stripFertile">-</div>
+        </div>
+        <div class="strip-item">
+          <div class="strip-label">배란 예정일</div>
+          <div class="strip-val" id="stripOvulation">-</div>
+          <div class="strip-tag hidden" id="stripOvulTag"></div>
+        </div>
+        <div class="strip-item">
+          <div class="strip-label">PMS 시작</div>
+          <div class="strip-val" id="stripPms">-</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">오늘의 컨디션 기록</h2>
+          <span class="lock-badge">🔒 외부 전송 안 됨</span>
+        </div>
+        <div id="todayLogEditor"></div>
+        <button class="btn btn-rose btn-block" id="saveTodayLogBtn" type="button" style="margin-top:12px;">오늘 기록 저장</button>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">파트너 한줄 상태 메시지</h2>
+          <span class="share-badge">공유 선택</span>
+        </div>
+        <div class="field">
+          <input type="text" id="statusNoteInput" maxlength="120" placeholder="예: 오늘 컨디션 괜찮아요 / 조금 피곤해요" />
+        </div>
+        <div class="chip-group" style="margin-bottom:10px;">
+          <button type="button" class="chip note-preset" data-text="컨디션 괜찮아요 😊">컨디션 괜찮아요</button>
+          <button type="button" class="chip note-preset" data-text="조금 피곤해서 쉬고 싶어요">조금 피곤해요</button>
+          <button type="button" class="chip note-preset" data-text="따뜻한 거 먹고 싶어요">따뜻한 거</button>
+          <button type="button" class="chip note-preset" data-text="">메시지 지우기</button>
+        </div>
+        <button class="btn btn-sage-soft btn-block" id="saveStatusNoteBtn" type="button">상태 메시지 저장 및 동기화</button>
+      </section>
+    </main>
+
+    <!-- ==================== TAB 2: 달력 ==================== -->
+    <main class="tab-pane" id="tab-calendar">
+      <section class="card">
+        <div class="cal-head">
+          <div class="cal-title" id="calTitle">2026년 12월</div>
+          <div class="cal-nav">
+            <button type="button" class="btn btn-outline btn-sm" id="calPrevBtn">이전</button>
+            <button type="button" class="btn btn-outline btn-sm" id="calTodayBtn">오늘</button>
+            <button type="button" class="btn btn-outline btn-sm" id="calNextBtn">다음</button>
+          </div>
+        </div>
+        <div class="cal-grid" id="calDow"></div>
+        <div class="cal-grid" id="calDays"></div>
+        <div class="legend">
+          <span><i class="leg-dot" style="background:var(--rose)"></i>생리 기록</span>
+          <span><i class="leg-dot" style="background:var(--rose-soft);border:1.5px dashed var(--rose)"></i>예정일</span>
+          <span><i class="leg-dot" style="background:var(--sage-soft);border:1px solid #C2D2C6"></i>가임기</span>
+          <span><i class="leg-dot" style="background:var(--gold);border-radius:50%"></i>배란 예정</span>
+          <span><i class="leg-dot" style="background:var(--pms-soft);border:1px solid #DCD4E1"></i>PMS</span>
+          <span><i class="leg-dot" style="background:var(--text-sub);border-radius:50%;width:6px;height:6px;"></i>상세 기록</span>
+        </div>
+        <p class="helper" style="text-align:center;margin-top:10px;">날짜를 누르면 생리 시작·종료 지정 및 비공개 기록을 바로 편집할 수 있어요.</p>
+      </section>
+    </main>
+
+    <!-- ==================== TAB 3: 알림·공유 ==================== -->
+    <main class="tab-pane" id="tab-share">
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">캘린더 알림 (.ics) 내보내기</h2>
+        </div>
+        <p class="muted" style="margin:0 0 12px;">서버 없는 웹앱이라 휴대폰 기본 캘린더(삼성·구글·애플)에 <code>.ics</code> 파일로 넣어야 가장 정확하게 울립니다. 앞으로 3주기 예정일을 한 번에 저장합니다.</p>
+        <div class="row-2" style="margin-bottom:10px;">
+          <div class="field" style="margin:0;">
+            <label class="f-label" for="notifyPeriodBefore">생리 예정 N일 전 알림</label>
+            <select id="notifyPeriodBefore">
+              <option value="0">미사용</option>
+              <option value="1">1일 전</option>
+              <option value="2">2일 전</option>
+              <option value="3">3일 전</option>
+              <option value="5">5일 전</option>
+              <option value="7">7일 전</option>
+            </select>
+          </div>
+          <div class="field" style="margin:0;">
+            <label class="f-label" for="notifyTime">알림 시각</label>
+            <input type="time" id="notifyTime" value="09:00" />
+          </div>
+        </div>
+        <div class="row-2" style="margin-bottom:10px;">
+          <div class="field" style="margin:0;">
+            <label class="f-label" for="notifyOvulationBefore">배란 예정일 알림</label>
+            <select id="notifyOvulationBefore">
+              <option value="-1">미사용</option>
+              <option value="0">당일</option>
+              <option value="1">1일 전</option>
+              <option value="2">2일 전</option>
+            </select>
+          </div>
+          <div class="field" style="margin:0;">
+            <label class="f-label" for="notifyPmsToggle">PMS 시작 알림</label>
+            <select id="notifyPmsToggle">
+              <option value="0">당일</option>
+              <option value="-1">미사용</option>
+            </select>
+          </div>
+        </div>
+        <div class="toggle-row" style="margin-bottom:10px;">
+          <div>
+            <div class="toggle-title">생리 예정 당일 알림 포함</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="notifyPeriodDay" /><span class="slider"></span></label>
+        </div>
+        <button type="button" class="btn btn-rose btn-block" id="downloadIcsBtn">캘린더 알림 파일(.ics) 다운로드</button>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">Google 시트 실시간 동기화</h2>
+          <span class="share-badge" id="syncStatusBadge">미연결</span>
+        </div>
+        <div class="field">
+          <label class="f-label" for="scriptUrlInput">Apps Script 웹앱 URL (/exec)</label>
+          <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <div class="field">
+          <label class="f-label" for="writeKeyInput">RN_WRITE_KEY (본인 앱 전용 · 공유 금지)</label>
+          <input type="password" id="writeKeyInput" placeholder="rnw_..." />
+        </div>
+        <div class="field">
+          <label class="f-label" for="readKeyInput">RN_READ_KEY (파트너 링크 생성용 · 읽기 전용)</label>
+          <input type="text" id="readKeyInput" placeholder="rnr_..." />
+        </div>
+        <div class="toggle-row" style="margin-bottom:10px;">
+          <div>
+            <div class="toggle-title">기록 변경 시 자동 동기화</div>
+            <div class="toggle-sub">생리 기록·상태 메시지 저장 시 즉시 요약만 반영</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="autoSyncToggle" /><span class="slider"></span></label>
+        </div>
+        <div class="row-2">
+          <button type="button" class="btn btn-outline" id="testPingBtn">연결 테스트</button>
+          <button type="button" class="btn btn-sage" id="manualSyncBtn">지금 동기화</button>
+        </div>
+        <p class="helper" id="lastSyncMeta">아직 동기화 기록이 없습니다.</p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">파트너 공유 범위 설정</h2>
+        </div>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-title">가임기 · 배란 예정일 공유</div>
+            <div class="toggle-sub">달력과 요약 카드에 표시</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="shareFertileToggle" /><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-title">평균 주기 · 생리 기간 통계 공유</div>
+            <div class="toggle-sub">요약 타일 표시 여부</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="shareStatsToggle" /><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row" style="margin-bottom:12px;">
+          <div>
+            <div class="toggle-title">한줄 상태 메시지 공유</div>
+            <div class="toggle-sub">오늘 탭에서 직접 입력한 문구만 전송</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="shareMessageToggle" /><span class="slider"></span></label>
+        </div>
+
+        <label class="f-label">실제 외부로 전송되는 데이터 미리보기</label>
+        <div class="preview-box" id="payloadPreviewBox"></div>
+        <div class="excluded-box">
+          <strong>절대 외부로 전송되지 않는 항목 (기기 내 보관)</strong><br />
+          증상 태그, 기분, 생리량, 기초체온(BBT), 배란 테스트(LH), 개인 메모
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">파트너 전용 고정 링크 (아이폰 최적화)</h2>
+        </div>
+        <p class="muted" style="margin:0;">쓰기 키(<code>RN_WRITE_KEY</code>)가 아닌 <strong>읽기 키</strong>만 URL <code>#hash</code>에 담아 생성하므로, 서버 로그에 키가 남지 않고 파트너 화면에서 수정이 불가능합니다.</p>
+        <div class="share-url-box" id="partnerUrlBox">URL과 RN_READ_KEY를 입력하면 링크가 자동 생성됩니다.</div>
+        <div class="row-2">
+          <button type="button" class="btn btn-sage" id="copyPartnerUrlBtn">고정 링크 복사</button>
+          <button type="button" class="btn btn-outline" id="previewPartnerBtn">파트너 뷰 열기</button>
+        </div>
+        <div class="key-warn">
+          링크를 만료시키려면 Apps Script 편집기에서 <code>rotateReadKey</code>를 실행한 뒤 새 <code>RN_READ_KEY</code>를 위에 입력하세요.
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== TAB 4: 통계·설정 ==================== -->
+    <main class="tab-pane" id="tab-stats">
+      <section class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">평균 주기</div>
+          <div class="kpi-val" id="kpiAvgCycle">-</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">평균 생리 기간</div>
+          <div class="kpi-val" id="kpiAvgPeriod">-</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">주기 범위</div>
+          <div class="kpi-val" id="kpiRange">-</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">기록된 주기 수</div>
+          <div class="kpi-val" id="kpiCount">0개</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">최근 주기 길이 추이</h2>
+          <span class="muted" id="chartCaption">최근 8개 주기</span>
+        </div>
+        <div class="chart-wrap" id="cycleChartWrap"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">생리 주기 기록 관리</h2>
+          <button type="button" class="btn btn-soft btn-sm" id="addCycleBtn">+ 직접 추가</button>
+        </div>
+        <div id="cycleListBox"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">예측 기준 설정</h2>
+        </div>
+        <div class="row-2" style="margin-bottom:10px;">
+          <div class="field" style="margin:0;">
+            <label class="f-label" for="setAvgCycle">기본 주기 (일)</label>
+            <input type="number" id="setAvgCycle" min="18" max="60" />
+          </div>
+          <div class="field" style="margin:0;">
+            <label class="f-label" for="setAvgPeriod">기본 생리 기간 (일)</label>
+            <input type="number" id="setAvgPeriod" min="1" max="12" />
+          </div>
+        </div>
+        <div class="row-2" style="margin-bottom:10px;">
+          <div class="field" style="margin:0;">
+            <label class="f-label" for="setLuteal">황체기 길이 (일)</label>
+            <input type="number" id="setLuteal" min="10" max="18" />
+          </div>
+          <div class="field" style="margin:0;">
+            <label class="f-label" for="setPmsDays">PMS 표시 기간 (일)</label>
+            <input type="number" id="setPmsDays" min="1" max="14" />
+          </div>
+        </div>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-title">최근 주기 가중 평균 사용</div>
+            <div class="toggle-sub">최근 기록(최대 6회)에 더 높은 가중치 부여</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="setUseWeighted" /><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row" style="margin-bottom:10px;">
+          <div>
+            <div class="toggle-title">LH 피크 · 기초체온(BBT) 보정</div>
+            <div class="toggle-sub">LH 피크 다음 날 / 체온 상승(3-over-6) 기준 배란일 보정</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="setUseCorrection" /><span class="slider"></span></label>
+        </div>
+        <button type="button" class="btn btn-rose btn-block" id="saveSettingsBtn">예측 설정 저장</button>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">증상 태그 관리</h2>
+        </div>
+        <div class="chip-group" id="tagManagerList" style="margin-bottom:10px;"></div>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="newTagInput" placeholder="새 증상 태그 (예: 어지럼증)" maxlength="16" />
+          <button type="button" class="btn btn-sage btn-sm" id="addTagBtn" style="flex-shrink:0;">추가</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">데이터 백업 · 복원 · 마이그레이션</h2>
+        </div>
+        <div class="row-2" style="margin-bottom:8px;">
+          <button type="button" class="btn btn-outline" id="exportJsonBtn">JSON 백업 저장</button>
+          <button type="button" class="btn btn-outline" id="importJsonBtn">백업 파일 복원</button>
+        </div>
+        <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" />
+        <button type="button" class="btn btn-sage-soft btn-block" id="scanLegacyBtn" style="margin-bottom:8px;">구버전(V1~V2) 기록 자동 탐색</button>
+        <button type="button" class="btn btn-danger-soft btn-block" id="resetAllBtn">전체 로컬 데이터 초기화</button>
+        <p class="helper">모든 기록은 브라우저 <code>localStorage</code>에만 저장됩니다. 기기 변경 전에는 꼭 JSON 백업을 보관하세요.</p>
+      </section>
+    </main>
+  </div>
+
+  <!-- Bottom Tab Bar -->
+  <nav class="bottom-nav" aria-label="하단 메뉴">
+    <button type="button" class="nav-btn active" data-tab="today">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      <span>오늘</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="calendar">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <span>달력</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="share">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span>알림·공유</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="stats">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+      <span>통계·설정</span>
+    </button>
+  </nav>
+
+  <!-- Date Detail Bottom Sheet -->
+  <div class="modal-backdrop" id="dateModal">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div>
+          <div class="sheet-title" id="modalDateTitle">날짜</div>
+          <div class="muted" id="modalDateSub"></div>
+        </div>
+        <button type="button" class="close-x" id="closeDateModal" aria-label="닫기">×</button>
+      </div>
+      <div id="modalPeriodActions" class="chip-group" style="margin-bottom:14px;"></div>
+      <div id="modalLogEditor"></div>
+      <button type="button" class="btn btn-rose btn-block" id="saveModalLogBtn" style="margin-top:14px;">이 날짜 기록 저장</button>
+    </div>
+  </div>
+
+  <!-- Cycle Add/Edit Bottom Sheet -->
+  <div class="modal-backdrop" id="cycleModal">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div class="sheet-title" id="cycleModalTitle">생리 기록 추가</div>
+        <button type="button" class="close-x" id="closeCycleModal" aria-label="닫기">×</button>
+      </div>
+      <div class="field">
+        <label class="f-label" for="cycleStartInput">시작일</label>
+        <input type="date" id="cycleStartInput" />
+      </div>
+      <div class="field">
+        <label class="f-label" for="cycleEndInput">종료일 (진행 중이면 비워두기)</label>
+        <input type="date" id="cycleEndInput" />
+      </div>
+      <div class="row-2" style="margin-top:14px;">
+        <button type="button" class="btn btn-danger-soft hidden" id="deleteCycleBtn">삭제</button>
+        <button type="button" class="btn btn-rose" id="saveCycleBtn" style="grid-column:span 2;">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORE_KEY = 'rn_v3_state';
+      const DEFAULT_TAGS = [
+        '생리통', '요통', '두통', '유방통', '붓기',
+        '피로', '복부 팽만', '소화불량', '여드름', '식욕 증가'
+      ];
+      const FLOW_OPTS = [
+        { k: '', label: '없음' },
+        { k: 'spotting', label: '점상' },
+        { k: 'light', label: '적음' },
+        { k: 'medium', label: '보통' },
+        { k: 'heavy', label: '많음' }
+      ];
+      const MOOD_OPTS = ['평온', '행복', '피곤', '예민', '우울', '무기력'];
+      const LH_OPTS = [
+        { k: '', label: '미측정' },
+        { k: 'negative', label: '음성' },
+        { k: 'high', label: '진해짐' },
+        { k: 'peak', label: '피크' }
+      ];
+
+      function defaultState() {
+        return {
+          version: 3,
+          settings: {
+            avgCycle: 28,
+            avgPeriod: 5,
+            lutealLength: 14,
+            pmsDays: 5,
+            useWeighted: true,
+            useLhBbtCorrection: true,
+            customTags: DEFAULT_TAGS.slice(),
+            notifyPeriodBefore: 3,
+            notifyPeriodDay: true,
+            notifyOvulationBefore: 1,
+            notifyPmsBefore: 0,
+            notifyTime: '09:00',
+            shareFertile: true,
+            shareStats: true,
+            shareMessage: true
+          },
+          cycles: [],
+          logs: {},
+          statusNote: '',
+          sync: {
+            scriptUrl: '',
+            writeKey: '',
+            readKey: '',
+            autoSync: true,
+            lastSyncAt: null,
+            lastStatus: ''
+          }
+        };
+      }
+
+      let state = defaultState();
+      let activeTab = 'today';
+      let calYear = new Date().getFullYear();
+      let calMonth = new Date().getMonth();
+      let modalDate = null;
+      let editingCycleId = null;
+
+      const el = (id) => document.getElementById(id);
+
+      /* --- Service Worker --- */
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+      }
+
+      /* --- Date Utilities --- */
+      function pad(n) { return String(n).padStart(2, '0'); }
+      function parseYmd(s) {
+        if (!s || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+        const [y, m, d] = s.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+      function fmtYmd(dt) {
+        return dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate());
+      }
+      function todayYmd() { return fmtYmd(new Date()); }
+      function addDays(ymd, days) {
+        const dt = parseYmd(ymd);
+        if (!dt) return '';
+        dt.setDate(dt.getDate() + days);
+        return fmtYmd(dt);
+      }
+      function diffDays(a, b) {
+        const da = parseYmd(a), db = parseYmd(b);
+        if (!da || !db) return 0;
+        return Math.round((db.getTime() - da.getTime()) / 86400000);
+      }
+      function fmtShort(ymd) {
+        if (!ymd) return '-';
+        const [y, m, d] = ymd.split('-').map(Number);
+        return `${m}/${d}`;
+      }
+      function fmtKor(ymd) {
+        if (!ymd) return '-';
+        const dt = parseYmd(ymd);
+        if (!dt) return ymd;
+        const w = ['일','월','화','수','목','금','토'][dt.getDay()];
+        return `${dt.getFullYear()}년 ${dt.getMonth() + 1}월 ${dt.getDate()}일 (${w})`;
+      }
+      function fmtRangeShort(s, e) {
+        if (!s || !e) return '-';
+        return `${fmtShort(s)} ~ ${fmtShort(e)}`;
+      }
+      function uid() {
+        return 'c_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      }
+      function escapeHtml(s) {
+        return String(s || '').replace(/[&<>"']/g, (c) => ({
+          '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+        }[c]));
+      }
+      function toast(msg) {
+        const t = el('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => t.classList.remove('show'), 2500);
+      }
+
+      /* --- Storage & V1~V2 Auto Migration --- */
+      function normalizeState(raw) {
+        const base = defaultState();
+        if (!raw || typeof raw !== 'object') return base;
+
+        const s = Object.assign({}, base.settings, raw.settings || {});
+        // 구버전 별칭 필드 대응
+        if (raw.avgCycle && !raw.settings) s.avgCycle = Number(raw.avgCycle) || 28;
+        if (raw.avgPeriod && !raw.settings) s.avgPeriod = Number(raw.avgPeriod) || 5;
+        if (raw.cycleLength && !raw.settings) s.avgCycle = Number(raw.cycleLength) || 28;
+        if (raw.periodLength && !raw.settings) s.avgPeriod = Number(raw.periodLength) || 5;
+
+        s.avgCycle = clamp(Number(s.avgCycle) || 28, 18, 60);
+        s.avgPeriod = clamp(Number(s.avgPeriod) || 5, 1, 12);
+        s.lutealLength = clamp(Number(s.lutealLength) || 14, 10, 18);
+        s.pmsDays = clamp(Number(s.pmsDays) || 5, 1, 14);
+        if (!Array.isArray(s.customTags) || s.customTags.length === 0) {
+          s.customTags = DEFAULT_TAGS.slice();
+        } else {
+          s.customTags = Array.from(new Set(s.customTags.map((x) => String(x || '').trim()).filter(Boolean)));
+        }
+
+        // Cycles / periods normalization (V1~V2 호환)
+        const srcCycles = Array.isArray(raw.cycles) ? raw.cycles
+          : (Array.isArray(raw.periods) ? raw.periods : []);
+        const cycles = [];
+        for (const item of srcCycles) {
+          if (!item) continue;
+          const start = item.start || item.startDate || '';
+          const end = item.end || item.endDate || '';
+          if (parseYmd(start)) {
+            cycles.push({
+              id: item.id || uid(),
+              start: start,
+              end: parseYmd(end) && end >= start ? end : ''
+            });
+          }
+        }
+        cycles.sort((a, b) => a.start.localeCompare(b.start));
+
+        // Logs normalization
+        const logs = {};
+        const srcLogs = (raw.logs && typeof raw.logs === 'object') ? raw.logs
+          : ((raw.dailyLogs && typeof raw.dailyLogs === 'object') ? raw.dailyLogs : {});
+        for (const k of Object.keys(srcLogs)) {
+          if (!parseYmd(k)) continue;
+          const v = srcLogs[k] || {};
+          logs[k] = {
+            flow: String(v.flow || ''),
+            symptoms: Array.isArray(v.symptoms) ? v.symptoms.map(String) : [],
+            mood: String(v.mood || ''),
+            bbt: (v.bbt !== null && v.bbt !== undefined && v.bbt !== '' && isFinite(Number(v.bbt))) ? Number(v.bbt) : null,
+            lh: String(v.lh || ''),
+            memo: String(v.memo || '')
+          };
+        }
+
+        const syncSrc = raw.sync || {};
+        const sync = {
+          scriptUrl: String(syncSrc.scriptUrl || syncSrc.url || raw.gasUrl || '').trim(),
+          writeKey: String(syncSrc.writeKey || raw.writeKey || '').trim(),
+          readKey: String(syncSrc.readKey || raw.readKey || '').trim(),
+          autoSync: syncSrc.autoSync !== false,
+          lastSyncAt: syncSrc.lastSyncAt || null,
+          lastStatus: String(syncSrc.lastStatus || '')
+        };
+
+        return {
+          version: 3,
+          settings: s,
+          cycles: cycles,
+          logs: logs,
+          statusNote: String(raw.statusNote || raw.message || '').slice(0, 120),
+          sync: sync
+        };
+      }
+
+      function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }
+
+      function scanLegacyStorage() {
+        const candidates = [
+          'rn_v2_state', 'rn_v2_data', 'rn_v2', 'rhythmnote_v2', 'rhythm_note_v2',
+          'rn_v1_state', 'rn_v1', 'rhythmnote_v1', 'rhythm_note_v1',
+          'rhythmnote', 'rhythmNoteData', 'rhythm_note_data'
+        ];
+        for (const key of candidates) {
+          try {
+            const raw = localStorage.getItem(key);
+            if (!raw) continue;
+            const parsed = JSON.parse(raw);
+            if (parsed && (Array.isArray(parsed.cycles) || Array.isArray(parsed.periods) || parsed.logs || parsed.dailyLogs)) {
+              return { key, data: parsed };
+            }
+          } catch (_) {}
+        }
+        // 키 이름이 달라도 유사 구조 탐색
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (!k || k === STORE_KEY || k.startsWith('rn_partner')) continue;
+            if (!/rhythm|rn_|period|cycle/i.test(k)) continue;
+            const parsed = JSON.parse(localStorage.getItem(k) || 'null');
+            if (parsed && (Array.isArray(parsed.cycles) || Array.isArray(parsed.periods))) {
+              return { key: k, data: parsed };
+            }
+          }
+        } catch (_) {}
+        return null;
+      }
+
+      function loadState() {
+        try {
+          const saved = localStorage.getItem(STORE_KEY);
+          if (saved) {
+            state = normalizeState(JSON.parse(saved));
+            return;
+          }
+        } catch (_) {}
+
+        const legacy = scanLegacyStorage();
+        if (legacy) {
+          state = normalizeState(legacy.data);
+          saveStateLocal();
+          const b = el('migrationBanner');
+          b.innerHTML = `구버전 데이터(<code>${escapeHtml(legacy.key)}</code>)를 자동으로 V3 형식으로 안전하게 불러왔어요.`;
+          b.classList.remove('hidden');
+          return;
+        }
+        state = defaultState();
+      }
+
+      function saveStateLocal() {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {}
+      }
+
+      /* --- Prediction Engine (Weighted Avg + LH/BBT Correction) --- */
+      function computePredictions() {
+        const s = state.settings;
+        const sorted = state.cycles.slice().sort((a, b) => a.start.localeCompare(b.start));
+        const today = todayYmd();
+
+        const completedCycleLens = [];
+        for (let i = 1; i < sorted.length; i++) {
+          const len = diffDays(sorted[i - 1].start, sorted[i].start);
+          if (len >= 18 && len <= 60) {
+            completedCycleLens.push({
+              start: sorted[i - 1].start,
+              end: addDays(sorted[i].start, -1),
+              length: len
+            });
+          }
+        }
+        const periodLens = [];
+        for (const c of sorted) {
+          if (c.end) {
+            const plen = diffDays(c.start, c.end) + 1;
+            if (plen >= 1 && plen <= 12) periodLens.push(plen);
+          }
+        }
+
+        const avgCycle = calcAverage(completedCycleLens.map((x) => x.length), s.avgCycle, s.useWeighted);
+        const avgPeriod = calcAverage(periodLens, s.avgPeriod, s.useWeighted);
+
+        const allCycleLens = completedCycleLens.map((x) => x.length);
+        const minCycle = allCycleLens.length ? Math.min(...allCycleLens) : null;
+        const maxCycle = allCycleLens.length ? Math.max(...allCycleLens) : null;
+
+        const periodRanges = sorted.map((c) => ({
+          start: c.start,
+          end: c.end || (today >= c.start && diffDays(c.start, today) < Math.max(avgPeriod, 12) ? today : addDays(c.start, avgPeriod - 1))
+        }));
+
+        if (sorted.length === 0) {
+          return {
+            hasData: false,
+            avgCycle, avgPeriod, minCycle, maxCycle,
+            completedCycleLens, periodRanges: [],
+            predictedPeriodRanges: [], fertileRanges: [], ovulationDates: [], pmsRanges: [],
+            currentCycleDay: null, isPeriodActive: false, isDelayed: false, delayDays: 0,
+            dDay: null, nextPeriodStart: '', nextPeriodEnd: '',
+            ovulationDate: '', ovulationSource: '', fertileStart: '', fertileEnd: '',
+            pmsStart: '', pmsEnd: '', phase: 'empty', phaseLabel: '기록 시작 대기',
+            phaseTip: '최근 생리 시작일을 입력하면 주기와 예정일이 자동 계산됩니다.'
+          };
+        }
+
+        const latest = sorted[sorted.length - 1];
+        const cycleDay = diffDays(latest.start, today) + 1;
+        const isPeriodActive = (!latest.end && today >= latest.start && cycleDay <= 14) ||
+                               (Boolean(latest.end) && today >= latest.start && today <= latest.end);
+
+        let baseNextStart = addDays(latest.start, avgCycle);
+        let ovulationDate = addDays(baseNextStart, -s.lutealLength);
+        let ovulationSource = '';
+
+        // LH 피크 & BBT(기초체온 3-over-6) 보정
+        if (s.useLhBbtCorrection) {
+          const lhPeakDates = Object.keys(state.logs)
+            .filter((d) => d >= addDays(latest.start, 6) && d <= addDays(latest.start, Math.max(avgCycle, 35)))
+            .filter((d) => state.logs[d].lh === 'peak')
+            .sort();
+          if (lhPeakDates.length > 0) {
+            ovulationDate = addDays(lhPeakDates[0], 1);
+            baseNextStart = addDays(ovulationDate, s.lutealLength);
+            ovulationSource = 'LH 피크 보정';
+          } else {
+            const bbtRows = Object.keys(state.logs)
+              .filter((d) => d >= latest.start && d <= today && state.logs[d].bbt !== null)
+              .sort()
+              .map((d) => ({ d, t: Number(state.logs[d].bbt) }))
+              .filter((r) => r.t >= 35.0 && r.t <= 39.0);
+            for (let i = 6; i <= bbtRows.length - 3; i++) {
+              const prev6 = bbtRows.slice(i - 6, i).map((r) => r.t);
+              const cover = prev6.reduce((a, b) => a + b, 0) / 6;
+              if (
+                bbtRows[i].t >= cover + 0.2 &&
+                bbtRows[i + 1].t >= cover + 0.2 &&
+                bbtRows[i + 2].t >= cover + 0.2
+              ) {
+                ovulationDate = addDays(bbtRows[i].d, -1);
+                baseNextStart = addDays(ovulationDate, s.lutealLength);
+                ovulationSource = '체온 상승 보정';
+                break;
+              }
+            }
+          }
+        }
+
+        const nextPeriodStart = baseNextStart;
+        const nextPeriodEnd = addDays(nextPeriodStart, avgPeriod - 1);
+        const fertileStart = addDays(ovulationDate, -5);
+        const fertileEnd = addDays(ovulationDate, 1);
+        const pmsStart = addDays(nextPeriodStart, -s.pmsDays);
+        const pmsEnd = addDays(nextPeriodStart, -1);
+        const dDay = diffDays(today, nextPeriodStart);
+        const isDelayed = !isPeriodActive && dDay < 0;
+        const delayDays = isDelayed ? Math.abs(dDay) : 0;
+
+        // 앞으로 3주기 예측 범위 생성 (달력·공유·ICS 공용)
+        const predictedPeriodRanges = [];
+        const fertileRanges = [];
+        const ovulationDates = [];
+        const pmsRanges = [];
+
+        for (let k = 0; k < 3; k++) {
+          const pStart = k === 0 ? nextPeriodStart : addDays(nextPeriodStart, avgCycle * k);
+          const pEnd = addDays(pStart, avgPeriod - 1);
+          const ov = k === 0 ? ovulationDate : addDays(pStart, -s.lutealLength);
+          const fs = addDays(ov, -5);
+          const fe = addDays(ov, 1);
+          const ps = addDays(pStart, -s.pmsDays);
+          const pe = addDays(pStart, -1);
+          predictedPeriodRanges.push({ start: pStart, end: pEnd });
+          fertileRanges.push({ start: fs, end: fe });
+          ovulationDates.push(ov);
+          pmsRanges.push({ start: ps, end: pe });
+        }
+
+        // Phase 판별
+        let phase = 'follicular', phaseLabel = '난포기', phaseTip = '컨디션이 서서히 올라오는 안정적인 시기예요.';
+        if (isPeriodActive) {
+          phase = 'period'; phaseLabel = '생리기';
+          phaseTip = '몸을 따뜻하게 하고 충분한 수분과 휴식을 챙겨주세요.';
+        } else if (isDelayed) {
+          phase = 'delayed'; phaseLabel = '예정일 지연';
+          phaseTip = '컨디션이나 스트레스에 따라 주기가 늦어질 수 있어요. 편안하게 지켜봐 주세요.';
+        } else if (today === ovulationDate) {
+          phase = 'ovulation'; phaseLabel = '배란 예정일';
+          phaseTip = '가임기 절정 시기예요. 몸의 작은 변화도 가볍게 체크해 보세요.';
+        } else if (today >= fertileStart && today <= fertileEnd) {
+          phase = 'fertile'; phaseLabel = '가임기';
+          phaseTip = '예상 가임기 기간이에요. 활력이 비교적 좋은 편입니다.';
+        } else if (today >= pmsStart && today <= pmsEnd) {
+          phase = 'pms'; phaseLabel = 'PMS 주의 기간';
+          phaseTip = '피로나 예민함이 찾아올 수 있는 시기예요. 무리하지 않고 쉬어가면 좋아요.';
+        } else if (today > ovulationDate && today < pmsStart) {
+          phase = 'luteal'; phaseLabel = '황체기';
+          phaseTip = '비교적 차분한 회복기예요. 수면 리듬을 챙기면 컨디션 유지에 도움이 됩니다.';
+        }
+
+        return {
+          hasData: true, latest, avgCycle, avgPeriod, minCycle, maxCycle,
+          completedCycleLens, periodRanges, predictedPeriodRanges,
+          fertileRanges, ovulationDates, pmsRanges,
+          currentCycleDay: cycleDay > 0 ? cycleDay : 1,
+          isPeriodActive, isDelayed, delayDays, dDay,
+          nextPeriodStart, nextPeriodEnd, ovulationDate, ovulationSource,
+          fertileStart, fertileEnd, pmsStart, pmsEnd,
+          phase, phaseLabel, phaseTip
+        };
+      }
+
+      function calcAverage(arr, fallback, useWeighted) {
+        if (!arr || arr.length === 0) return fallback;
+        const recent = arr.slice(-6);
+        if (!useWeighted || recent.length === 1) {
+          return Math.round(recent.reduce((a, b) => a + b, 0) / recent.length);
+        }
+        let wSum = 0, wTotal = 0;
+        recent.forEach((val, idx) => {
+          const w = idx + 1;
+          wSum += val * w;
+          wTotal += w;
+        });
+        return Math.round(wSum / wTotal);
+      }
+
+      /* --- Public Payload (STRICT ALLOWLIST - NO PRIVATE DATA) --- */
+      function buildPublicPayload(pred) {
+        const s = state.settings;
+        const shareFertile = s.shareFertile !== false;
+        const shareStats = s.shareStats !== false;
+        const shareMessage = s.shareMessage !== false;
+
+        return {
+          schema: 'rhythmnote-public-v3',
+          updatedAt: new Date().toISOString(),
+          currentDate: todayYmd(),
+          currentCycleDay: pred.currentCycleDay,
+          phase: pred.phase,
+          phaseLabel: pred.phaseLabel,
+          phaseTip: pred.phaseTip,
+          isPeriodActive: Boolean(pred.isPeriodActive),
+          isDelayed: Boolean(pred.isDelayed),
+          delayDays: pred.delayDays || 0,
+          nextPeriodStart: pred.nextPeriodStart || '',
+          nextPeriodEnd: pred.nextPeriodEnd || '',
+          dDay: pred.dDay,
+          pmsStart: pred.pmsStart || '',
+          pmsEnd: pred.pmsEnd || '',
+          avgCycle: shareStats ? pred.avgCycle : null,
+          avgPeriod: shareStats ? pred.avgPeriod : null,
+          fertileStart: shareFertile ? (pred.fertileStart || '') : '',
+          fertileEnd: shareFertile ? (pred.fertileEnd || '') : '',
+          ovulationDate: shareFertile ? (pred.ovulationDate || '') : '',
+          statusNote: shareMessage ? (state.statusNote || '').slice(0, 120) : '',
+          periodRanges: pred.periodRanges.slice(-8),
+          predictedPeriodRanges: pred.predictedPeriodRanges,
+          fertileRanges: shareFertile ? pred.fertileRanges : [],
+          ovulationDates: shareFertile ? pred.ovulationDates : [],
+          pmsRanges: pred.pmsRanges,
+          sharedFlags: { shareFertile, shareStats, shareMessage }
+        };
+      }
+
+      /* --- Sync --- */
+      function updateSyncIndicator(mode, label) {
+        const dot = el('headerSyncDot');
+        const txt = el('headerSyncLabel');
+        dot.className = 'sync-dot' + (mode ? ' ' + mode : '');
+        txt.textContent = label;
+        const badge = el('syncStatusBadge');
+        if (badge) badge.textContent = label;
+      }
+
+      async function pushSync(silent) {
+        const { scriptUrl, writeKey } = state.sync;
+        if (!scriptUrl || !writeKey) {
+          if (!silent) toast('알림·공유 탭에서 URL과 RN_WRITE_KEY를 먼저 입력하세요.');
+          updateSyncIndicator('', '로컬 전용');
+          return;
+        }
+        updateSyncIndicator('busy', '동기화 중');
+        try {
+          const pred = computePredictions();
+          const payload = buildPublicPayload(pred);
+          // GAS CORS 우회를 위해 text/plain simple POST 사용
+          const res = await fetch(scriptUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ writeKey, payload })
+          });
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error || '동기화 실패');
+          state.sync.lastSyncAt = new Date().toISOString();
+          state.sync.lastStatus = 'ok';
+          saveStateLocal();
+          updateSyncIndicator('ok', '연결됨');
+          if (el('lastSyncMeta')) el('lastSyncMeta').textContent = `마지막 동기화: ${new Date().toLocaleString('ko-KR')}`;
+          if (!silent) toast('요약 정보만 안전하게 동기화했어요.');
+        } catch (err) {
+          state.sync.lastStatus = 'err';
+          saveStateLocal();
+          updateSyncIndicator('err', '동기화 오류');
+          if (!silent) toast('동기화 오류: ' + err.message);
+        }
+      }
+
+      async function pingSync() {
+        const { scriptUrl, writeKey } = state.sync;
+        if (!scriptUrl || !writeKey) {
+          toast('웹앱 URL과 RN_WRITE_KEY를 입력해 주세요.');
+          return;
+        }
+        updateSyncIndicator('busy', '확인 중');
+        try {
+          const res = await fetch(`${scriptUrl}?action=ping&key=${encodeURIComponent(writeKey)}&_t=${Date.now()}`, { cache: 'no-store' });
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error || '키 확인 실패');
+          if (data.role !== 'write') throw new Error('쓰기 키(RN_WRITE_KEY)가 아닙니다.');
+          updateSyncIndicator('ok', '연결됨');
+          toast('연결 정상! 쓰기 권한 확인 완료.');
+        } catch (err) {
+          updateSyncIndicator('err', '연결 실패');
+          toast('연결 실패: ' + err.message);
+        }
+      }
+
+      function afterDataChange(shouldSync) {
+        saveStateLocal();
+        renderAll();
+        if (shouldSync && state.sync.autoSync && state.sync.scriptUrl && state.sync.writeKey) {
+          pushSync(true);
+        }
+      }
+
+      /* --- Log Editor Component (Reusable for Today & Calendar Modal) --- */
+      function buildLogEditorHtml(ymd, prefix) {
+        const rec = state.logs[ymd] || { flow: '', symptoms: [], mood: '', bbt: null, lh: '', memo: '' };
+        const tags = state.settings.customTags;
+
+        return `
+          <div class="field">
+            <label class="f-label">생리량</label>
+            <div class="chip-group" data-group="${prefix}-flow">
+              ${FLOW_OPTS.map((o) =>
+                `<button type="button" class="chip ${rec.flow === o.k ? 'active' : ''}" data-val="${o.k}">${o.label}</button>`
+              ).join('')}
+            </div>
+          </div>
+          <div class="field">
+            <label class="f-label">기분</label>
+            <div class="chip-group" data-group="${prefix}-mood">
+              ${MOOD_OPTS.map((m) =>
+                `<button type="button" class="chip ${rec.mood === m ? 'active-sage' : ''}" data-val="${escapeHtml(m)}">${escapeHtml(m)}</button>`
+              ).join('')}
+            </div>
+          </div>
+          <div class="field">
+            <label class="f-label">증상 태그 (복수 선택)</label>
+            <div class="chip-group" data-group="${prefix}-sym">
+              ${tags.map((t) =>
+                `<button type="button" class="chip ${rec.symptoms.includes(t) ? 'active' : ''}" data-val="${escapeHtml(t)}">${escapeHtml(t)}</button>`
+              ).join('')}
+            </div>
+          </div>
+          <div class="row-2 field">
+            <div>
+              <label class="f-label" for="${prefix}-bbt">기초체온 BBT (°C)</label>
+              <input type="number" step="0.01" min="35" max="39" id="${prefix}-bbt" value="${rec.bbt !== null ? rec.bbt : ''}" placeholder="예: 36.45" />
+            </div>
+            <div>
+              <label class="f-label">배란 테스트 (LH)</label>
+              <div class="chip-group" data-group="${prefix}-lh">
+                ${LH_OPTS.map((o) =>
+                  `<button type="button" class="chip ${rec.lh === o.k ? 'active-gold' : ''}" style="padding:6px 8px;font-size:11.5px;" data-val="${o.k}">${o.label}</button>`
+                ).join('')}
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <label class="f-label" for="${prefix}-memo">개인 메모</label>
+            <textarea id="${prefix}-memo" rows="2" placeholder="나만 보는 메모 (외부 전송 안 됨)">${escapeHtml(rec.memo)}</textarea>
+          </div>
+        `;
+      }
+
+      function bindLogEditorEvents(container, prefix) {
+        container.querySelectorAll(`[data-group="${prefix}-flow"] .chip`).forEach((btn) => {
+          btn.addEventListener('click', () => {
+            container.querySelectorAll(`[data-group="${prefix}-flow"] .chip`).forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+          });
+        });
+        container.querySelectorAll(`[data-group="${prefix}-mood"] .chip`).forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const was = btn.classList.contains('active-sage');
+            container.querySelectorAll(`[data-group="${prefix}-mood"] .chip`).forEach((b) => b.classList.remove('active-sage'));
+            if (!was) btn.classList.add('active-sage');
+          });
+        });
+        container.querySelectorAll(`[data-group="${prefix}-sym"] .chip`).forEach((btn) => {
+          btn.addEventListener('click', () => btn.classList.toggle('active'));
+        });
+        container.querySelectorAll(`[data-group="${prefix}-lh"] .chip`).forEach((btn) => {
+          btn.addEventListener('click', () => {
+            container.querySelectorAll(`[data-group="${prefix}-lh"] .chip`).forEach((b) => b.classList.remove('active-gold'));
+            btn.classList.add('active-gold');
+          });
+        });
+      }
+
+      function readLogEditor(container, prefix) {
+        const flowBtn = container.querySelector(`[data-group="${prefix}-flow"] .chip.active`);
+        const moodBtn = container.querySelector(`[data-group="${prefix}-mood"] .chip.active-sage`);
+        const lhBtn = container.querySelector(`[data-group="${prefix}-lh"] .chip.active-gold`);
+        const syms = Array.from(container.querySelectorAll(`[data-group="${prefix}-sym"] .chip.active`)).map((b) => b.dataset.val);
+        const bbtRaw = el(`${prefix}-bbt`).value.trim();
+        const bbtVal = bbtRaw !== '' && isFinite(Number(bbtRaw)) ? Number(bbtRaw) : null;
+        const memo = el(`${prefix}-memo`).value.trim();
+        return {
+          flow: flowBtn ? flowBtn.dataset.val : '',
+          mood: moodBtn ? moodBtn.dataset.val : '',
+          symptoms: syms,
+          bbt: bbtVal,
+          lh: lhBtn ? lhBtn.dataset.val : '',
+          memo
+        };
+      }
+
+      function hasLogContent(rec) {
+        if (!rec) return false;
+        return Boolean(rec.flow || rec.mood || (rec.symptoms && rec.symptoms.length) || rec.bbt !== null || rec.lh || rec.memo);
+      }
+
+      function saveDayLog(ymd, rec) {
+        const prevHadLhOrBbt = state.logs[ymd] && (state.logs[ymd].lh || state.logs[ymd].bbt !== null);
+        if (hasLogContent(rec)) state.logs[ymd] = rec;
+        else delete state.logs[ymd];
+        const nowHasLhOrBbt = Boolean(rec.lh || rec.bbt !== null);
+        // 민감정보는 절대 전송하지 않되, LH/BBT 보정으로 예측일이 바뀔 때만 요약 날짜 동기화
+        const needSync = Boolean(state.settings.useLhBbtCorrection && (prevHadLhOrBbt || nowHasLhOrBbt));
+        afterDataChange(needSync);
+      }
+
+      /* --- Render Tabs --- */
+      function renderAll() {
+        const pred = computePredictions();
+        el('headerDateSub').textContent = fmtKor(todayYmd());
+        if (state.sync.scriptUrl && state.sync.writeKey) {
+          if (state.sync.lastStatus === 'ok') updateSyncIndicator('ok', '연결됨');
+          else if (state.sync.lastStatus === 'err') updateSyncIndicator('err', '동기화 오류');
+          else updateSyncIndicator('', '연결 대기');
+        } else {
+          updateSyncIndicator('', '로컬 전용');
+        }
+        renderToday(pred);
+        renderCalendar(pred);
+        renderShare(pred);
+        renderStats(pred);
+      }
+
+      function renderToday(pred) {
+        const hero = el('todayHero');
+        const badge = el('todayPhaseBadge');
+        hero.className = 'card hero';
+        badge.className = 'badge';
+
+        if (!pred.hasData) {
+          badge.textContent = '기록 시작 대기';
+          el('todayCycleDay').textContent = '';
+          el('todayHeroMain').textContent = '첫 기록을 시작해요';
+          el('todayHeroSub').textContent = '최근 생리 시작일을 기록하면 다음 예정일과 가임기, 배란일을 자동 계산해 드려요.';
+          el('todayProgress').style.width = '0%';
+          el('todayHeroActions').innerHTML =
+            `<button type="button" class="btn btn-rose" style="flex:1;" id="quickStartBtn">오늘 생리 시작</button>` +
+            `<button type="button" class="btn btn-outline" id="quickPastBtn">지난 날짜 입력</button>`;
+          el('quickStartBtn').onclick = () => startPeriodOn(todayYmd());
+          el('quickPastBtn').onclick = () => openCycleModal(null);
+        } else {
+          if (pred.phase === 'fertile' || pred.phase === 'follicular' || pred.phase === 'luteal') {
+            hero.classList.add('sage-tint'); badge.classList.add('sage');
+          } else if (pred.phase === 'pms') {
+            hero.classList.add('pms-tint'); badge.classList.add('pms');
+          } else if (pred.phase === 'ovulation') {
+            hero.classList.add('sage-tint'); badge.classList.add('gold');
+          }
+          badge.textContent = pred.phaseLabel;
+          el('todayCycleDay').textContent = `주기 ${pred.currentCycleDay}일차`;
+
+          if (pred.isPeriodActive) {
+            el('todayHeroMain').textContent = `생리 ${pred.currentCycleDay}일차`;
+            el('todayHeroSub').textContent = `다음 예정일 · ${fmtKor(pred.nextPeriodStart)}`;
+          } else if (pred.isDelayed) {
+            el('todayHeroMain').textContent = `예정일 ${pred.delayDays}일 지연`;
+            el('todayHeroSub').textContent = `기존 예정일 · ${fmtKor(pred.nextPeriodStart)}`;
+          } else if (pred.dDay === 0) {
+            el('todayHeroMain').textContent = '오늘 시작 예정';
+            el('todayHeroSub').textContent = pred.phaseTip;
+          } else {
+            el('todayHeroMain').textContent = `다음 생리 D-${pred.dDay}`;
+            el('todayHeroSub').textContent = `예정일 · ${fmtKor(pred.nextPeriodStart)}`;
+          }
+
+          const pct = clamp(Math.round((pred.currentCycleDay / pred.avgCycle) * 100), 4, 100);
+          el('todayProgress').style.width = pct + '%';
+
+          if (pred.isPeriodActive && !pred.latest.end) {
+            el('todayHeroActions').innerHTML =
+              `<button type="button" class="btn btn-rose" style="flex:1;" id="quickEndBtn">오늘 생리 종료</button>` +
+              `<button type="button" class="btn btn-outline" id="quickEditBtn">기간 수정</button>`;
+            el('quickEndBtn').onclick = () => endLatestPeriodOn(todayYmd());
+            el('quickEditBtn').onclick = () => openCycleModal(pred.latest.id);
+          } else {
+            el('todayHeroActions').innerHTML =
+              `<button type="button" class="btn btn-rose" style="flex:1;" id="quickStartBtn">오늘 생리 시작</button>` +
+              `<button type="button" class="btn btn-outline" id="quickPastBtn">지난 날짜 입력</button>`;
+            el('quickStartBtn').onclick = () => startPeriodOn(todayYmd());
+            el('quickPastBtn').onclick = () => openCycleModal(null);
+          }
+        }
+
+        el('stripFertile').textContent = pred.hasData ? fmtRangeShort(pred.fertileStart, pred.fertileEnd) : '-';
+        el('stripOvulation').textContent = pred.hasData ? fmtShort(pred.ovulationDate) : '-';
+        const ovTag = el('stripOvulTag');
+        if (pred.ovulationSource) {
+          ovTag.textContent = pred.ovulationSource;
+          ovTag.classList.remove('hidden');
+        } else {
+          ovTag.classList.add('hidden');
+        }
+        el('stripPms').textContent = pred.hasData ? fmtShort(pred.pmsStart) : '-';
+
+        const editor = el('todayLogEditor');
+        editor.innerHTML = buildLogEditorHtml(todayYmd(), 'today');
+        bindLogEditorEvents(editor, 'today');
+        el('statusNoteInput').value = state.statusNote || '';
+      }
+
+      function inAnyRange(ymd, ranges) {
+        return ranges.some((r) => ymd >= r.start && ymd <= r.end);
+      }
+
+      function renderCalendar(pred) {
+        el('calTitle').textContent = `${calYear}년 ${calMonth + 1}월`;
+        const dows = ['일','월','화','수','목','금','토'];
+        el('calDow').innerHTML = dows.map((d, i) => `<div class="cal-dow ${i===0?'sun':''}">${d}</div>`).join('');
+
+        const firstDay = new Date(calYear, calMonth, 1).getDay();
+        const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+        const today = todayYmd();
+        const ovSet = new Set(pred.ovulationDates);
+
+        let html = '';
+        for (let i = 0; i < firstDay; i++) html += '<button class="cal-cell empty" type="button"></button>';
+        for (let d = 1; d <= daysInMonth; d++) {
+          const ymd = `${calYear}-${pad(calMonth + 1)}-${pad(d)}`;
+          const cls = ['cal-cell'];
+          if (inAnyRange(ymd, pred.periodRanges)) cls.push('period');
+          else if (inAnyRange(ymd, pred.predictedPeriodRanges)) cls.push('pred');
+          else if (inAnyRange(ymd, pred.fertileRanges)) cls.push('fertile');
+          else if (inAnyRange(ymd, pred.pmsRanges)) cls.push('pms');
+          if (ymd === today) cls.push('today');
+
+          const dots = [];
+          if (ovSet.has(ymd)) dots.push('<span class="dot-ovul"></span>');
+          if (hasLogContent(state.logs[ymd])) dots.push('<span class="dot-log"></span>');
+
+          html += `<button type="button" class="${cls.join(' ')}" data-date="${ymd}">${d}${dots.length ? `<div class="cal-dots">${dots.join('')}</div>` : ''}</button>`;
+        }
+        const grid = el('calDays');
+        grid.innerHTML = html;
+        grid.querySelectorAll('.cal-cell[data-date]').forEach((btn) => {
+          btn.addEventListener('click', () => openDateModal(btn.dataset.date));
+        });
+      }
+
+      function buildPartnerUrl() {
+        const u = (state.sync.scriptUrl || '').trim();
+        const k = (state.sync.readKey || '').trim();
+        if (!u || !k) return '';
+        const resolved = new URL('./partner.html', window.location.href).href.split('#')[0].split('?')[0];
+        return `${resolved}#u=${encodeURIComponent(u)}&k=${encodeURIComponent(k)}`;
+      }
+
+      function renderShare(pred) {
+        const s = state.settings;
+        el('notifyPeriodBefore').value = String(s.notifyPeriodBefore);
+        el('notifyPeriodDay').checked = Boolean(s.notifyPeriodDay);
+        el('notifyOvulationBefore').value = String(s.notifyOvulationBefore);
+        el('notifyPmsToggle').value = String(s.notifyPmsBefore);
+        el('notifyTime').value = s.notifyTime || '09:00';
+
+        el('scriptUrlInput').value = state.sync.scriptUrl || '';
+        el('writeKeyInput').value = state.sync.writeKey || '';
+        el('readKeyInput').value = state.sync.readKey || '';
+        el('autoSyncToggle').checked = state.sync.autoSync !== false;
+
+        el('lastSyncMeta').textContent = state.sync.lastSyncAt
+          ? `마지막 동기화: ${new Date(state.sync.lastSyncAt).toLocaleString('ko-KR')}`
+          : '아직 동기화 기록이 없습니다.';
+
+        el('shareFertileToggle').checked = s.shareFertile !== false;
+        el('shareStatsToggle').checked = s.shareStats !== false;
+        el('shareMessageToggle').checked = s.shareMessage !== false;
+
+        const preview = buildPublicPayload(pred);
+        el('payloadPreviewBox').textContent = JSON.stringify(preview, null, 2);
+
+        const pUrl = buildPartnerUrl();
+        el('partnerUrlBox').textContent = pUrl || '웹앱 URL과 RN_READ_KEY를 입력하면 파트너 고정 링크가 생성됩니다.';
+      }
+
+      function renderStats(pred) {
+        el('kpiAvgCycle').textContent = `${pred.avgCycle}일`;
+        el('kpiAvgPeriod').textContent = `${pred.avgPeriod}일`;
+        el('kpiRange').textContent = (pred.minCycle && pred.maxCycle) ? `${pred.minCycle}~${pred.maxCycle}일` : '-';
+        el('kpiCount').textContent = `${state.cycles.length}개`;
+
+        // Inline SVG Bar Chart
+        const chartWrap = el('cycleChartWrap');
+        const series = pred.completedCycleLens.slice(-8);
+        if (series.length === 0) {
+          chartWrap.innerHTML = `<p class="muted" style="text-align:center;padding:18px 0;margin:0;">생리 기록이 2회 이상 쌓이면 주기 길이 그래프가 표시돼요.</p>`;
+        } else {
+          const W = 400, H = 170, padL = 28, padR = 14, padT = 22, padB = 34;
+          const innerW = W - padL - padR;
+          const innerH = H - padT - padB;
+          const minV = Math.max(15, Math.min(...series.map((x) => x.length), pred.avgCycle) - 3);
+          const maxV = Math.max(...series.map((x) => x.length), pred.avgCycle) + 3;
+          const span = Math.max(1, maxV - minV);
+          const yOf = (v) => padT + innerH - ((v - minV) / span) * innerH;
+          const barW = Math.min(34, (innerW / series.length) * 0.62);
+          const avgY = yOf(pred.avgCycle);
+
+          let bars = '';
+          series.forEach((item, i) => {
+            const cx = padL + (i + 0.5) * (innerW / series.length);
+            const y = yOf(item.length);
+            const bh = padT + innerH - y;
+            const fill = Math.abs(item.length - pred.avgCycle) <= 2 ? '#7C9683' : '#C97B6E';
+            bars += `<rect x="${(cx - barW/2).toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="6" fill="${fill}" opacity="0.9"/>`;
+            bars += `<text x="${cx.toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#2E2927">${item.length}</text>`;
+            bars += `<text x="${cx.toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="10" fill="#8C827D">${item.start.slice(5).replace('-','/')}</text>`;
+          });
+          chartWrap.innerHTML = `
+            <svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;">
+              <line x1="${padL}" y1="${padT + innerH}" x2="${W - padR}" y2="${padT + innerH}" stroke="#E6DDD6" stroke-width="1"/>
+              <line x1="${padL}" y1="${avgY.toFixed(1)}" x2="${W - padR}" y2="${avgY.toFixed(1)}" stroke="#7C9683" stroke-width="1.4" stroke-dasharray="4 3"/>
+              <text x="${padL - 4}" y="${(avgY + 3).toFixed(1)}" text-anchor="end" font-size="9.5" fill="#58725F" font-weight="700">평균</text>
+              ${bars}
+            </svg>`;
+        }
+
+        // Cycle List
+        const list = state.cycles.slice().sort((a, b) => b.start.localeCompare(a.start));
+        const box = el('cycleListBox');
+        if (list.length === 0) {
+          box.innerHTML = `<p class="muted" style="text-align:center;margin:8px 0;">아직 기록된 생리 주기가 없어요. [+ 직접 추가]를 눌러 지난 기록을 넣어보세요.</p>`;
+        } else {
+          box.innerHTML = list.map((c) => {
+            const dur = c.end ? `${diffDays(c.start, c.end) + 1}일간` : '진행 중';
+            return `
+              <div class="cycle-item">
+                <div>
+                  <div class="cycle-dates">${c.start} ~ ${c.end || '진행 중'}</div>
+                  <div class="cycle-meta">기간: ${dur}</div>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" data-edit-cycle="${escapeHtml(c.id)}">수정</button>
+              </div>`;
+          }).join('');
+          box.querySelectorAll('[data-edit-cycle]').forEach((b) => {
+            b.addEventListener('click', () => openCycleModal(b.dataset.editCycle));
+          });
+        }
+
+        // Settings
+        const s = state.settings;
+        el('setAvgCycle').value = s.avgCycle;
+        el('setAvgPeriod').value = s.avgPeriod;
+        el('setLuteal').value = s.lutealLength;
+        el('setPmsDays').value = s.pmsDays;
+        el('setUseWeighted').checked = s.useWeighted !== false;
+        el('setUseCorrection').checked = s.useLhBbtCorrection !== false;
+
+        // Tag manager
+        const tagBox = el('tagManagerList');
+        tagBox.innerHTML = s.customTags.map((t, i) =>
+          `<span class="tag-mgr-item">${escapeHtml(t)}<button type="button" class="tag-del" data-idx="${i}" aria-label="${escapeHtml(t)} 삭제">×</button></span>`
+        ).join('');
+        tagBox.querySelectorAll('.tag-del').forEach((b) => {
+          b.addEventListener('click', () => {
+            const idx = Number(b.dataset.idx);
+            state.settings.customTags.splice(idx, 1);
+            afterDataChange(false);
+          });
+        });
+      }
+
+      /* --- Period Actions --- */
+      function startPeriodOn(ymd) {
+        const exists = state.cycles.find((c) => c.start === ymd);
+        if (exists) {
+          toast('이미 해당 날짜에 시작 기록이 있어요.');
+          return;
+        }
+        state.cycles.push({ id: uid(), start: ymd, end: '' });
+        state.cycles.sort((a, b) => a.start.localeCompare(b.start));
+        afterDataChange(true);
+        toast(`${fmtShort(ymd)} 생리 시작으로 기록했어요.`);
+      }
+
+      function endLatestPeriodOn(ymd) {
+        const sorted = state.cycles.slice().sort((a, b) => a.start.localeCompare(b.start));
+        const latest = sorted[sorted.length - 1];
+        if (!latest || ymd < latest.start) {
+          toast('종료일은 시작일 이후로 선택해 주세요.');
+          return;
+        }
+        latest.end = ymd;
+        afterDataChange(true);
+        toast(`${fmtShort(ymd)} 생리 종료로 기록했어요.`);
+      }
+
+      /* --- Date Detail Modal --- */
+      function openDateModal(ymd) {
+        modalDate = ymd;
+        const pred = computePredictions();
+        el('modalDateTitle').textContent = fmtKor(ymd);
+
+        const labels = [];
+        if (inAnyRange(ymd, pred.periodRanges)) labels.push('생리 기록');
+        else if (inAnyRange(ymd, pred.predictedPeriodRanges)) labels.push('생리 예정');
+        if (pred.ovulationDates.includes(ymd)) labels.push('배란 예정일');
+        else if (inAnyRange(ymd, pred.fertileRanges)) labels.push('가임기');
+        if (inAnyRange(ymd, pred.pmsRanges)) labels.push('PMS');
+        el('modalDateSub').textContent = labels.length ? labels.join(' · ') : '일반일';
+
+        const act = el('modalPeriodActions');
+        act.innerHTML =
+          `<button type="button" class="btn btn-soft btn-sm" id="modalStartBtn">이 날 시작</button>` +
+          `<button type="button" class="btn btn-sage-soft btn-sm" id="modalEndBtn">이 날 종료</button>`;
+        el('modalStartBtn').onclick = () => { startPeriodOn(ymd); openDateModal(ymd); };
+        el('modalEndBtn').onclick = () => {
+          // 해당 날짜 이전 가장 가까운 시작 기록 종료 처리
+          const candidate = state.cycles.filter((c) => c.start <= ymd).sort((a, b) => b.start.localeCompare(a.start))[0];
+          if (!candidate) { toast('이 날짜 이전의 시작 기록이 없어요.'); return; }
+          candidate.end = ymd;
+          afterDataChange(true);
+          toast(`${candidate.start} ~ ${ymd} 기간으로 저장했어요.`);
+          openDateModal(ymd);
+        };
+
+        const editor = el('modalLogEditor');
+        editor.innerHTML = buildLogEditorHtml(ymd, 'modal');
+        bindLogEditorEvents(editor, 'modal');
+        el('dateModal').classList.add('open');
+      }
+
+      /* --- Cycle Add/Edit Modal --- */
+      function openCycleModal(cycleId) {
+        editingCycleId = cycleId;
+        const delBtn = el('deleteCycleBtn');
+        const saveBtn = el('saveCycleBtn');
+        if (cycleId) {
+          const item = state.cycles.find((c) => c.id === cycleId);
+          if (!item) return;
+          el('cycleModalTitle').textContent = '생리 기록 수정';
+          el('cycleStartInput').value = item.start;
+          el('cycleEndInput').value = item.end || '';
+          delBtn.classList.remove('hidden');
+          saveBtn.style.gridColumn = 'auto';
+        } else {
+          el('cycleModalTitle').textContent = '생리 기록 추가';
+          el('cycleStartInput').value = todayYmd();
+          el('cycleEndInput').value = '';
+          delBtn.classList.add('hidden');
+          saveBtn.style.gridColumn = 'span 2';
+        }
+        el('cycleModal').classList.add('open');
+      }
+
+      /* --- .ics Calendar Export --- */
+      function downloadIcs() {
+        const pred = computePredictions();
+        if (!pred.hasData) {
+          toast('생리 기록을 최소 1회 입력한 후 내려받을 수 있어요.');
+          return;
+        }
+        const s = state.settings;
+        const [hh, mm] = (s.notifyTime || '09:00').split(':').map((n) => pad(Number(n) || 0));
+        const nowStamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+        const lines = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//RhythmNote//V3//KO',
+          'CALSCALE:GREGORIAN',
+          'X-WR-CALNAME:리듬 노트 예정일'
+        ];
+
+        function addEvent(uidKey, ymd, title, desc, daysBefore) {
+          const startDate = ymd.replace(/-/g, '');
+          const endDate = addDays(ymd, 1).replace(/-/g, '');
+          lines.push('BEGIN:VEVENT');
+          lines.push(`UID:${uidKey}@rhythmnote-v3`);
+          lines.push(`DTSTAMP:${nowStamp}`);
+          lines.push(`DTSTART;VALUE=DATE:${startDate}`);
+          lines.push(`DTEND;VALUE=DATE:${endDate}`);
+          lines.push(`SUMMARY:${title}`);
+          lines.push(`DESCRIPTION:${desc}`);
+          if (daysBefore === 0) {
+            lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${title}`, `TRIGGER;VALUE=DURATION:PT${Number(hh)}H${Number(mm)}M`, 'END:VALARM');
+          } else if (daysBefore > 0) {
+            const triggerMin = -(daysBefore * 1440) + (Number(hh) * 60 + Number(mm));
+            lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${title} (${daysBefore}일 전)`, `TRIGGER:${triggerMin < 0 ? '-PT' + Math.abs(triggerMin) + 'M' : 'PT' + triggerMin + 'M'}`, 'END:VALARM');
+          }
+          lines.push('END:VEVENT');
+        }
+
+        for (let i = 0; i < pred.predictedPeriodRanges.length; i++) {
+          const pr = pred.predictedPeriodRanges[i];
+          const ov = pred.ovulationDates[i];
+          const pm = pred.pmsRanges[i];
+          if (s.notifyPeriodBefore > 0) {
+            addEvent(`p-pre-${pr.start}`, pr.start, '리듬 노트 · 생리 예정', `예상 시작일: ${pr.start}`, s.notifyPeriodBefore);
+          }
+          if (s.notifyPeriodDay) {
+            addEvent(`p-day-${pr.start}`, pr.start, '리듬 노트 · 생리 시작 예정일', `예상 시작일입니다.`, 0);
+          }
+          if (s.notifyOvulationBefore >= 0 && ov) {
+            addEvent(`ov-${ov}`, ov, '리듬 노트 · 배란 예정일', `예상 배란일: ${ov}`, s.notifyOvulationBefore);
+          }
+          if (s.notifyPmsBefore >= 0 && pm) {
+            addEvent(`pms-${pm.start}`, pm.start, '리듬 노트 · PMS 기간 시작', `컨디션 관리 주의 기간 시작`, 0);
+          }
+        }
+        lines.push('END:VCALENDAR');
+
+        const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `rhythm-note-alerts-${todayYmd()}.ics`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        toast('캘린더 알림(.ics) 파일을 내려받았어요.');
+      }
+
+      /* --- Bind UI Events --- */
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeTab = btn.dataset.tab;
+          document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b === btn));
+          document.querySelectorAll('.tab-pane').forEach((p) => p.classList.toggle('active', p.id === 'tab-' + activeTab));
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      el('headerSyncBtn').addEventListener('click', () => {
+        if (state.sync.scriptUrl && state.sync.writeKey) pushSync(false);
+        else document.querySelector('.nav-btn[data-tab="share"]').click();
+      });
+
+      el('saveTodayLogBtn').addEventListener('click', () => {
+        const rec = readLogEditor(el('todayLogEditor'), 'today');
+        saveDayLog(todayYmd(), rec);
+        toast('오늘 컨디션 기록을 기기 내에 저장했어요.');
+      });
+
+      document.querySelectorAll('.note-preset').forEach((b) => {
+        b.addEventListener('click', () => { el('statusNoteInput').value = b.dataset.text; });
+      });
+
+      el('saveStatusNoteBtn').addEventListener('click', () => {
+        state.statusNote = el('statusNoteInput').value.trim().slice(0, 120);
+        afterDataChange(true);
+        toast('상태 메시지를 저장했어요.');
+      });
+
+      el('calPrevBtn').addEventListener('click', () => {
+        calMonth -= 1; if (calMonth < 0) { calMonth = 11; calYear -= 1; }
+        renderCalendar(computePredictions());
+      });
+      el('calNextBtn').addEventListener('click', () => {
+        calMonth += 1; if (calMonth > 11) { calMonth = 0; calYear += 1; }
+        renderCalendar(computePredictions());
+      });
+      el('calTodayBtn').addEventListener('click', () => {
+        const now = new Date(); calYear = now.getFullYear(); calMonth = now.getMonth();
+        renderCalendar(computePredictions());
+      });
+
+      el('closeDateModal').addEventListener('click', () => el('dateModal').classList.remove('open'));
+      el('dateModal').addEventListener('click', (e) => { if (e.target === el('dateModal')) el('dateModal').classList.remove('open'); });
+      el('saveModalLogBtn').addEventListener('click', () => {
+        if (!modalDate) return;
+        const rec = readLogEditor(el('modalLogEditor'), 'modal');
+        saveDayLog(modalDate, rec);
+        el('dateModal').classList.remove('open');
+        toast(`${fmtShort(modalDate)} 기록을 저장했어요.`);
+      });
+
+      el('addCycleBtn').addEventListener('click', () => openCycleModal(null));
+      el('closeCycleModal').addEventListener('click', () => el('cycleModal').classList.remove('open'));
+      el('cycleModal').addEventListener('click', (e) => { if (e.target === el('cycleModal')) el('cycleModal').classList.remove('open'); });
+      el('saveCycleBtn').addEventListener('click', () => {
+        const s = el('cycleStartInput').value;
+        const e = el('cycleEndInput').value;
+        if (!parseYmd(s)) { toast('시작일을 정확히 입력해 주세요.'); return; }
+        if (e && e < s) { toast('종료일은 시작일 이후여야 합니다.'); return; }
+        if (editingCycleId) {
+          const item = state.cycles.find((c) => c.id === editingCycleId);
+          if (item) { item.start = s; item.end = e || ''; }
+        } else {
+          state.cycles.push({ id: uid(), start: s, end: e || '' });
+        }
+        state.cycles.sort((a, b) => a.start.localeCompare(b.start));
+        el('cycleModal').classList.remove('open');
+        afterDataChange(true);
+        toast('생리 기록을 저장했어요.');
+      });
+      el('deleteCycleBtn').addEventListener('click', () => {
+        if (!editingCycleId) return;
+        if (!confirm('이 생리 기록을 삭제할까요?')) return;
+        state.cycles = state.cycles.filter((c) => c.id !== editingCycleId);
+        el('cycleModal').classList.remove('open');
+        afterDataChange(true);
+        toast('삭제했어요.');
+      });
+
+      // Notify settings
+      ['notifyPeriodBefore','notifyPeriodDay','notifyOvulationBefore','notifyPmsToggle','notifyTime'].forEach((id) => {
+        el(id).addEventListener('change', () => {
+          state.settings.notifyPeriodBefore = Number(el('notifyPeriodBefore').value);
+          state.settings.notifyPeriodDay = el('notifyPeriodDay').checked;
+          state.settings.notifyOvulationBefore = Number(el('notifyOvulationBefore').value);
+          state.settings.notifyPmsBefore = Number(el('notifyPmsToggle').value);
+          state.settings.notifyTime = el('notifyTime').value || '09:00';
+          saveStateLocal();
+        });
+      });
+      el('downloadIcsBtn').addEventListener('click', downloadIcs);
+
+      // Sync inputs
+      function saveSyncFields() {
+        state.sync.scriptUrl = el('scriptUrlInput').value.trim();
+        state.sync.writeKey = el('writeKeyInput').value.trim();
+        state.sync.readKey = el('readKeyInput').value.trim();
+        state.sync.autoSync = el('autoSyncToggle').checked;
+        saveStateLocal();
+        const pUrl = buildPartnerUrl();
+        el('partnerUrlBox').textContent = pUrl || '웹앱 URL과 RN_READ_KEY를 입력하면 파트너 고정 링크가 생성됩니다.';
+      }
+      ['scriptUrlInput','writeKeyInput','readKeyInput','autoSyncToggle'].forEach((id) => {
+        el(id).addEventListener('input', saveSyncFields);
+        el(id).addEventListener('change', saveSyncFields);
+      });
+      el('testPingBtn').addEventListener('click', () => { saveSyncFields(); pingSync(); });
+      el('manualSyncBtn').addEventListener('click', () => { saveSyncFields(); pushSync(false); });
+
+      // Share toggles
+      ['shareFertileToggle','shareStatsToggle','shareMessageToggle'].forEach((id) => {
+        el(id).addEventListener('change', () => {
+          state.settings.shareFertile = el('shareFertileToggle').checked;
+          state.settings.shareStats = el('shareStatsToggle').checked;
+          state.settings.shareMessage = el('shareMessageToggle').checked;
+          afterDataChange(true);
+        });
+      });
+
+      el('copyPartnerUrlBtn').addEventListener('click', async () => {
+        const url = buildPartnerUrl();
+        if (!url) { toast('웹앱 URL과 RN_READ_KEY를 먼저 입력하세요.'); return; }
+        try {
+          await navigator.clipboard.writeText(url);
+          toast('파트너 고정 링크를 복사했어요.');
+        } catch (_) {
+          const ta = document.createElement('textarea');
+          ta.value = url; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); document.body.removeChild(ta);
+          toast('파트너 고정 링크를 복사했어요.');
+        }
+      });
+      el('previewPartnerBtn').addEventListener('click', () => {
+        const url = buildPartnerUrl();
+        if (!url) { toast('먼저 웹앱 URL과 RN_READ_KEY를 입력해 주세요.'); return; }
+        window.open(url, '_blank', 'noopener');
+      });
+
+      // Prediction settings
+      el('saveSettingsBtn').addEventListener('click', () => {
+        state.settings.avgCycle = clamp(Number(el('setAvgCycle').value) || 28, 18, 60);
+        state.settings.avgPeriod = clamp(Number(el('setAvgPeriod').value) || 5, 1, 12);
+        state.settings.lutealLength = clamp(Number(el('setLuteal').value) || 14, 10, 18);
+        state.settings.pmsDays = clamp(Number(el('setPmsDays').value) || 5, 1, 14);
+        state.settings.useWeighted = el('setUseWeighted').checked;
+        state.settings.useLhBbtCorrection = el('setUseCorrection').checked;
+        afterDataChange(true);
+        toast('예측 기준을 저장했어요.');
+      });
+
+      // Tag manager
+      el('addTagBtn').addEventListener('click', () => {
+        const val = el('newTagInput').value.trim();
+        if (!val) return;
+        if (state.settings.customTags.includes(val)) { toast('이미 있는 태그예요.'); return; }
+        state.settings.customTags.push(val);
+        el('newTagInput').value = '';
+        afterDataChange(false);
+        toast(`'${val}' 태그를 추가했어요.`);
+      });
+
+      // Backup / Restore / Migrate / Reset
+      el('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `rhythm-note-backup-${todayYmd()}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        toast('JSON 백업 파일을 저장했어요.');
+      });
+      el('importJsonBtn').addEventListener('click', () => el('importFileInput').click());
+      el('importFileInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            state = normalizeState(parsed);
+            afterDataChange(true);
+            toast('백업 데이터를 복원(자동 변환 포함)했어요.');
+          } catch (_) {
+            toast('올바른 JSON 백업 파일이 아닙니다.');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+      el('scanLegacyBtn').addEventListener('click', () => {
+        const legacy = scanLegacyStorage();
+        if (!legacy) { toast('이 브라우저에서 발견된 구버전(V1~V2) 기록이 없어요.'); return; }
+        if (confirm(`구버전 데이터(${legacy.key})를 발견했어요. 현재 데이터와 병합 대신 불러올까요?`)) {
+          state = normalizeState(legacy.data);
+          afterDataChange(true);
+          toast('구버전 데이터를 V3로 마이그레이션했어요.');
+        }
+      });
+      el('resetAllBtn').addEventListener('click', () => {
+        if (!confirm('이 기기에 저장된 모든 기록과 설정을 초기화할까요?')) return;
+        if (!confirm('정말 삭제하시겠어요? 백업 파일이 없으면 복구할 수 없습니다.')) return;
+        localStorage.removeItem(STORE_KEY);
+        state = defaultState();
+        renderAll();
+        toast('전체 로컬 데이터를 초기화했어요.');
+      });
+
+      /* --- Init --- */
+      loadState();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

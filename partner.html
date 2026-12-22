@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#7C9683" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="리듬공유" />
+  <title>리듬 노트 · 공유</title>
+  <link rel="manifest" href="./manifest-partner.json" />
+  <link rel="icon" type="image/png" href="./icons/partner-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/partner-apple-touch-icon.png" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <style>
+    :root {
+      --sage: #7C9683;
+      --sage-deep: #58725F;
+      --sage-soft: #EDF2EE;
+      --rose: #C97B6E;
+      --rose-deep: #A65C50;
+      --rose-soft: #F7ECE9;
+      --gold: #C49A5A;
+      --gold-soft: #F8F2E7;
+      --pms: #8D7E91;
+      --pms-soft: #F2EFF3;
+      --bg: #FAF7F4;
+      --surface: #FFFFFF;
+      --border: #E8E0DA;
+      --text: #2E2927;
+      --text-sub: #6D6460;
+      --text-muted: #988F8A;
+      --radius: 20px;
+      --shadow: 0 6px 24px rgba(46, 41, 39, 0.05);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .app {
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: calc(16px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: var(--sage);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(124, 150, 131, 0.25);
+    }
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sub);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .icon-btn:active { transform: scale(0.94); }
+    .icon-btn.spinning svg { animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .hero {
+      background: linear-gradient(155deg, #FFFFFF 0%, #F4F7F4 100%);
+      border-color: #DCE5DE;
+    }
+    .hero.phase-period {
+      background: linear-gradient(155deg, #FFFFFF 0%, #F9F0EE 100%);
+      border-color: #EEDBD6;
+    }
+    .hero.phase-pms {
+      background: linear-gradient(155deg, #FFFFFF 0%, #F4F1F5 100%);
+      border-color: #E5DFEA;
+    }
+    .hero.phase-delayed {
+      background: linear-gradient(155deg, #FFFFFF 0%, #FCF0ED 100%);
+      border-color: #E9CCC5;
+    }
+    .badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--sage-soft);
+      color: var(--sage-deep);
+    }
+    .badge.rose { background: var(--rose-soft); color: var(--rose-deep); }
+    .badge.gold { background: var(--gold-soft); color: #8A6A33; }
+    .badge.pms { background: var(--pms-soft); color: #6B5C70; }
+    .day-pill {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+    .hero-main {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin: 4px 0 6px;
+    }
+    .hero-date {
+      font-size: 14px;
+      color: var(--text-sub);
+      margin-bottom: 14px;
+    }
+    .tip-box {
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(46, 41, 39, 0.06);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--text-sub);
+    }
+    .note-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      background: #FFFCF9;
+    }
+    .note-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--sage-deep);
+      margin-bottom: 3px;
+    }
+    .note-text {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.45;
+      word-break: keep-all;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 15px;
+    }
+    .stat-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+    .stat-val {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .cal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .cal-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .cal-nav {
+      display: flex;
+      gap: 6px;
+    }
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-sub);
+      border-radius: 9px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+    .cal-dow {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding-bottom: 6px;
+    }
+    .cal-dow.sun { color: #C27B70; }
+    .cal-cell {
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 500;
+      position: relative;
+    }
+    .cal-cell.empty { visibility: hidden; }
+    .cal-cell.period { background: var(--rose); color: #FFF; font-weight: 700; }
+    .cal-cell.pred { background: var(--rose-soft); color: var(--rose-deep); border: 1.5px dashed rgba(201,123,110,0.65); font-weight: 600; }
+    .cal-cell.fertile { background: var(--sage-soft); color: var(--sage-deep); font-weight: 600; }
+    .cal-cell.pms { background: var(--pms-soft); color: #6B5C70; }
+    .cal-cell.ovul::after {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--gold);
+      position: absolute;
+      bottom: 4px;
+    }
+    .cal-cell.today {
+      outline: 2px solid var(--text);
+      outline-offset: -2px;
+      font-weight: 800;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #F0EAE5;
+      font-size: 11.5px;
+      color: var(--text-sub);
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .leg-dot { width: 10px; height: 10px; border-radius: 4px; display: inline-block; }
+
+    /* Setup / Connect View */
+    .setup-title { font-size: 18px; font-weight: 700; margin: 0 0 6px; letter-spacing: -0.02em; }
+    .setup-desc { font-size: 13.5px; color: var(--text-sub); line-height: 1.55; margin: 0 0 16px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--text-sub); margin-bottom: 6px; }
+    textarea, input[type="text"] {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: #FCF9F7;
+      border-radius: 13px;
+      padding: 12px 13px;
+      font-size: 13.5px;
+      font-family: inherit;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    textarea:focus, input:focus { outline: none; border-color: var(--sage); background: #FFF; }
+    .primary-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 16px;
+      background: var(--sage);
+      color: #FFF;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .primary-btn:active { background: var(--sage-deep); }
+    .err-box {
+      background: #FBF0ED;
+      border: 1px solid #E9CEC7;
+      color: var(--rose-deep);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 13px;
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+    .ios-tip {
+      background: var(--sage-soft);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--sage-deep);
+      margin-top: 14px;
+    }
+    .footer-meta {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-top: 10px;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      text-decoration: underline;
+      font-size: 11.5px;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="brand-dot" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="8" stroke="#FAF7F4" stroke-width="2"/>
+            <path d="M6.5 12C8.5 8.5 10.5 8.5 12 12C13.5 15.5 15.5 15.5 17.5 12" stroke="#FAF7F4" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="17.8" cy="6.4" r="2.1" fill="#FAF7F4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">리듬 노트 · 공유</div>
+          <div class="brand-sub" id="lastUpdatedText">읽기 전용 요약 뷰</div>
+        </div>
+      </div>
+      <button class="icon-btn" id="refreshBtn" title="새로고침" aria-label="새로고침">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+          <polyline points="21 3 21 9 15 9"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- 연결 설정 뷰 (최초 1회 또는 iOS 홈화면 저장소 분리 시 표시) -->
+    <section class="card hidden" id="setupView">
+      <h1 class="setup-title">공유 링크로 한 번만 연결할게요</h1>
+      <p class="setup-desc">
+        전달받은 <strong>리듬 노트 공유 링크</strong>를 그대로 붙여넣으면 이 기기에 안전하게 저장되고, 이후에는 열 때마다 최신 요약 정보가 자동으로 표시됩니다.
+      </p>
+      <div class="err-box hidden" id="setupError"></div>
+      <label for="pasteLinkInput">전달받은 공유 링크 붙여넣기</label>
+      <textarea id="pasteLinkInput" rows="3" placeholder="https://.../partner.html#u=...&k=..."></textarea>
+      <button class="primary-btn" id="connectBtn">연결하고 저장하기</button>
+
+      <div class="ios-tip">
+        <strong>아이폰 홈 화면 추가 팁</strong><br />
+        Safari 하단 <strong>공유 버튼 → 홈 화면에 추가</strong>로 설치하세요. 설치 후 만약 이 연결 화면이 다시 보이면(iOS 저장소 분리 특성), 공유 링크를 한 번만 붙여넣어 주세요.
+      </div>
+    </section>
+
+    <!-- 로딩 / 오류 배너 -->
+    <div class="err-box hidden" id="fetchError"></div>
+
+    <!-- 메인 읽기 전용 대시보드 -->
+    <main id="dashboardView" class="hidden">
+      <section class="card hero" id="heroCard">
+        <div class="badge-row">
+          <span class="badge" id="phaseBadge">로딩 중</span>
+          <span class="day-pill" id="cycleDayPill">-</span>
+        </div>
+        <div class="hero-main" id="heroMain">-</div>
+        <div class="hero-date" id="heroDate">-</div>
+        <div class="tip-box" id="heroTip">요약 정보를 불러오고 있습니다.</div>
+      </section>
+
+      <section class="card note-card hidden" id="noteCard">
+        <div style="font-size:18px;line-height:1.2;">💬</div>
+        <div>
+          <div class="note-label">한줄 상태 메시지</div>
+          <div class="note-text" id="statusNoteText"></div>
+        </div>
+      </section>
+
+      <section class="grid-2" id="summaryGrid"></section>
+
+      <section class="card">
+        <div class="cal-head">
+          <div class="cal-title" id="calTitle">2026년 12월</div>
+          <div class="cal-nav">
+            <button class="mini-btn" id="prevMonthBtn" aria-label="이전 달">이전</button>
+            <button class="mini-btn" id="todayMonthBtn">오늘</button>
+            <button class="mini-btn" id="nextMonthBtn" aria-label="다음 달">다음</button>
+          </div>
+        </div>
+        <div class="cal-grid" id="calDow"></div>
+        <div class="cal-grid" id="calDays"></div>
+        <div class="legend" id="calLegend"></div>
+      </section>
+    </main>
+
+    <div class="footer-meta">
+      증상, 기분, 기초체온, 배란 테스트, 개인 메모 등 민감 정보는<br />
+      외부로 전송되지 않으며 읽기 전용 요약만 표시됩니다.<br />
+      <button class="link-btn" id="changeLinkBtn">연결 링크 변경</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORE_KEY = 'rn_partner_cfg_v3';
+      const CACHE_PAYLOAD_KEY = 'rn_partner_last_payload_v3';
+      const IDB_NAME = 'rn_partner_db_v3';
+      const IDB_STORE = 'cfg';
+
+      let state = {
+        cfg: null,
+        payload: null,
+        calYear: new Date().getFullYear(),
+        calMonth: new Date().getMonth()
+      };
+
+      const el = (id) => document.getElementById(id);
+
+      /* --- Service Worker --- */
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+      }
+
+      /* --- Storage helpers (localStorage + IndexedDB 보조 저장) --- */
+      function readIdb() {
+        return new Promise((resolve) => {
+          try {
+            if (!window.indexedDB) return resolve(null);
+            const req = indexedDB.open(IDB_NAME, 1);
+            req.onupgradeneeded = () => {
+              req.result.createObjectStore(IDB_STORE);
+            };
+            req.onsuccess = () => {
+              try {
+                const tx = req.result.transaction(IDB_STORE, 'readonly');
+                const getReq = tx.objectStore(IDB_STORE).get('main');
+                getReq.onsuccess = () => resolve(getReq.result || null);
+                getReq.onerror = () => resolve(null);
+              } catch (_) { resolve(null); }
+            };
+            req.onerror = () => resolve(null);
+          } catch (_) { resolve(null); }
+        });
+      }
+
+      function writeIdb(val) {
+        try {
+          if (!window.indexedDB) return;
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            req.result.createObjectStore(IDB_STORE);
+          };
+          req.onsuccess = () => {
+            try {
+              const tx = req.result.transaction(IDB_STORE, 'readwrite');
+              if (val) tx.objectStore(IDB_STORE).put(val, 'main');
+              else tx.objectStore(IDB_STORE).delete('main');
+            } catch (_) {}
+          };
+        } catch (_) {}
+      }
+
+      function saveCfg(cfg) {
+        state.cfg = cfg;
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(cfg)); } catch (_) {}
+        writeIdb(cfg);
+      }
+
+      function clearCfg() {
+        state.cfg = null;
+        try {
+          localStorage.removeItem(STORE_KEY);
+          localStorage.removeItem(CACHE_PAYLOAD_KEY);
+        } catch (_) {}
+        writeIdb(null);
+      }
+
+      function parseShareParamsFromString(input) {
+        const raw = String(input || '').trim();
+        if (!raw) return null;
+
+        try {
+          const fakeUrl = raw.startsWith('http') ? new URL(raw) : new URL(raw, window.location.origin);
+          const hashStr = fakeUrl.hash.startsWith('#') ? fakeUrl.hash.slice(1) : fakeUrl.hash;
+          const hp = new URLSearchParams(hashStr);
+          const qp = fakeUrl.searchParams;
+
+          const u = hp.get('u') || hp.get('url') || qp.get('u') || qp.get('url') || '';
+          const k = hp.get('k') || hp.get('key') || qp.get('k') || qp.get('key') || '';
+          if (u && k && /^https:\/\/script\.google\.com\//.test(u)) {
+            return { url: u.trim(), key: k.trim() };
+          }
+        } catch (_) {}
+
+        // #u=...&k=... 만 붙여넣은 경우 지원
+        if (raw.includes('u=') && raw.includes('k=')) {
+          const clean = raw.replace(/^[?#]/, '');
+          const p = new URLSearchParams(clean);
+          const u = p.get('u') || p.get('url') || '';
+          const k = p.get('k') || p.get('key') || '';
+          if (u && k && /^https:\/\/script\.google\.com\//.test(u)) {
+            return { url: u.trim(), key: k.trim() };
+          }
+        }
+        return null;
+      }
+
+      function parseParamsFromLocation() {
+        return parseShareParamsFromString(window.location.href);
+      }
+
+      async function loadInitialCfg() {
+        // 1) 현재 주소(#hash 또는 ?query) 우선
+        const fromUrl = parseParamsFromLocation();
+        if (fromUrl) {
+          saveCfg(fromUrl);
+          return fromUrl;
+        }
+        // 2) localStorage 확인
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+          if (saved && saved.url && saved.key) return saved;
+        } catch (_) {}
+        // 3) IndexedDB 보조 확인 (iOS 저장소 복구용)
+        const fromIdb = await readIdb();
+        if (fromIdb && fromIdb.url && fromIdb.key) {
+          try { localStorage.setItem(STORE_KEY, JSON.stringify(fromIdb)); } catch (_) {}
+          return fromIdb;
+        }
+        return null;
+      }
+
+      /* --- Date Utilities --- */
+      function pad(n) { return String(n).padStart(2, '0'); }
+      function fmtYmd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+      function todayYmd() { return fmtYmd(new Date()); }
+      function fmtKorShort(ymd) {
+        if (!ymd) return '-';
+        const [y, m, d] = ymd.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        const w = ['일','월','화','수','목','금','토'][dt.getDay()];
+        return `${m}월 ${d}일 (${w})`;
+      }
+      function fmtTimeAgo(iso) {
+        if (!iso) return '업데이트 시각 없음';
+        const dt = new Date(iso);
+        if (isNaN(dt.getTime())) return '업데이트 시각 없음';
+        const diffMin = Math.floor((Date.now() - dt.getTime()) / 60000);
+        if (diffMin < 1) return '방금 업데이트됨';
+        if (diffMin < 60) return `${diffMin}분 전 업데이트`;
+        const h = Math.floor(diffMin / 60);
+        if (h < 24) return `${h}시간 전 업데이트`;
+        return `${dt.getMonth()+1}/${dt.getDate()} ${pad(dt.getHours())}:${pad(dt.getMinutes())} 업데이트`;
+      }
+      function inAnyRange(ymd, ranges) {
+        if (!Array.isArray(ranges)) return false;
+        return ranges.some((r) => r && r.start && r.end && ymd >= r.start && ymd <= r.end);
+      }
+
+      /* --- Render --- */
+      function showSetup(errMsg) {
+        el('setupView').classList.remove('hidden');
+        el('dashboardView').classList.add('hidden');
+        el('fetchError').classList.add('hidden');
+        if (errMsg) {
+          el('setupError').textContent = errMsg;
+          el('setupError').classList.remove('hidden');
+        } else {
+          el('setupError').classList.add('hidden');
+        }
+      }
+
+      function renderPayload(p) {
+        state.payload = p;
+        el('setupView').classList.add('hidden');
+        el('dashboardView').classList.remove('hidden');
+        el('lastUpdatedText').textContent = fmtTimeAgo(p.updatedAt);
+
+        const hero = el('heroCard');
+        const badge = el('phaseBadge');
+        hero.className = 'card hero';
+        badge.className = 'badge';
+
+        if (p.phase === 'period') { hero.classList.add('phase-period'); badge.classList.add('rose'); }
+        else if (p.phase === 'pms') { hero.classList.add('phase-pms'); badge.classList.add('pms'); }
+        else if (p.phase === 'delayed' || p.isDelayed) { hero.classList.add('phase-delayed'); badge.classList.add('rose'); }
+        else if (p.phase === 'ovulation') { badge.classList.add('gold'); }
+
+        badge.textContent = p.phaseLabel || '상태 확인 중';
+        el('cycleDayPill').textContent = p.currentCycleDay ? `주기 ${p.currentCycleDay}일차` : '';
+
+        if (p.isPeriodActive) {
+          el('heroMain').textContent = '생리 기간 중';
+          el('heroDate').textContent = p.nextPeriodStart ? `다음 예정일 · ${fmtKorShort(p.nextPeriodStart)}` : '충분한 휴식을 챙겨주세요';
+        } else if (p.isDelayed && p.delayDays > 0) {
+          el('heroMain').textContent = `예정일 ${p.delayDays}일 경과`;
+          el('heroDate').textContent = p.nextPeriodStart ? `기존 예정일 · ${fmtKorShort(p.nextPeriodStart)}` : '';
+        } else if (typeof p.dDay === 'number') {
+          if (p.dDay === 0) el('heroMain').textContent = '오늘 시작 예정';
+          else if (p.dDay > 0) el('heroMain').textContent = `다음 생리 D-${p.dDay}`;
+          else el('heroMain').textContent = `예정일 ${Math.abs(p.dDay)}일 경과`;
+          el('heroDate').textContent = p.nextPeriodStart ? `예정일 · ${fmtKorShort(p.nextPeriodStart)}` : '';
+        } else {
+          el('heroMain').textContent = '기록 대기 중';
+          el('heroDate').textContent = '';
+        }
+
+        el('heroTip').textContent = p.phaseTip || '오늘도 편한 하루 보내세요.';
+
+        // Status note
+        if (p.statusNote) {
+          el('noteCard').classList.remove('hidden');
+          el('statusNoteText').textContent = p.statusNote;
+        } else {
+          el('noteCard').classList.add('hidden');
+        }
+
+        // Summary tiles (Respect share flags)
+        const tiles = [];
+        if (p.fertileStart && p.fertileEnd) {
+          tiles.push({ label: '예상 가임기', val: `${p.fertileStart.slice(5).replace('-','/')} ~ ${p.fertileEnd.slice(5).replace('-','/')}` });
+        }
+        if (p.ovulationDate) {
+          tiles.push({ label: '배란 예정일', val: fmtKorShort(p.ovulationDate) });
+        }
+        if (p.avgCycle) {
+          tiles.push({ label: '평균 주기', val: `${p.avgCycle}일` });
+        }
+        if (p.avgPeriod) {
+          tiles.push({ label: '평균 생리 기간', val: `${p.avgPeriod}일` });
+        }
+        const grid = el('summaryGrid');
+        if (tiles.length > 0) {
+          grid.classList.remove('hidden');
+          grid.innerHTML = tiles.map((t) =>
+            `<div class="stat-tile"><div class="stat-label">${escapeHtml(t.label)}</div><div class="stat-val">${escapeHtml(t.val)}</div></div>`
+          ).join('');
+        } else {
+          grid.classList.add('hidden');
+        }
+
+        renderCalendar();
+      }
+
+      function renderCalendar() {
+        const p = state.payload;
+        if (!p) return;
+
+        const y = state.calYear;
+        const m = state.calMonth;
+        el('calTitle').textContent = `${y}년 ${m + 1}월`;
+
+        const dows = ['일','월','화','수','목','금','토'];
+        el('calDow').innerHTML = dows.map((d, i) => `<div class="cal-dow ${i===0?'sun':''}">${d}</div>`).join('');
+
+        const firstDay = new Date(y, m, 1).getDay();
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        const today = todayYmd();
+        const ovulSet = new Set(Array.isArray(p.ovulationDates) ? p.ovulationDates : []);
+
+        let html = '';
+        for (let i = 0; i < firstDay; i++) html += '<div class="cal-cell empty"></div>';
+        for (let d = 1; d <= daysInMonth; d++) {
+          const ymd = `${y}-${pad(m + 1)}-${pad(d)}`;
+          const cls = ['cal-cell'];
+          if (inAnyRange(ymd, p.periodRanges)) cls.push('period');
+          else if (inAnyRange(ymd, p.predictedPeriodRanges)) cls.push('pred');
+          else if (inAnyRange(ymd, p.fertileRanges)) cls.push('fertile');
+          else if (inAnyRange(ymd, p.pmsRanges)) cls.push('pms');
+          if (ovulSet.has(ymd)) cls.push('ovul');
+          if (ymd === today) cls.push('today');
+          html += `<div class="${cls.join(' ')}">${d}</div>`;
+        }
+        el('calDays').innerHTML = html;
+
+        const showFertile = (p.sharedFlags && p.sharedFlags.shareFertile !== false) && (p.fertileRanges && p.fertileRanges.length > 0);
+        el('calLegend').innerHTML =
+          `<span><i class="leg-dot" style="background:var(--rose)"></i>생리 기록</span>` +
+          `<span><i class="leg-dot" style="background:var(--rose-soft);border:1.5px dashed var(--rose)"></i>생리 예정</span>` +
+          (showFertile ? `<span><i class="leg-dot" style="background:var(--sage-soft);border:1px solid #C2D2C6"></i>가임기</span>` : '') +
+          (showFertile ? `<span><i class="leg-dot" style="background:var(--gold);border-radius:50%"></i>배란 예정</span>` : '') +
+          `<span><i class="leg-dot" style="background:var(--pms-soft);border:1px solid #DCD4E1"></i>PMS</span>`;
+      }
+
+      function escapeHtml(s) {
+        return String(s || '').replace(/[&<>"']/g, (c) => ({
+          '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+        }[c]));
+      }
+
+      /* --- Fetch --- */
+      async function fetchLatest(showSpinner) {
+        if (!state.cfg || !state.cfg.url || !state.cfg.key) {
+          showSetup('');
+          return;
+        }
+        const btn = el('refreshBtn');
+        if (showSpinner) btn.classList.add('spinning');
+        el('fetchError').classList.add('hidden');
+
+        try {
+          const endpoint = `${state.cfg.url}?action=read&key=${encodeURIComponent(state.cfg.key)}&_t=${Date.now()}`;
+          const res = await fetch(endpoint, { method: 'GET', cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error || '읽기 권한을 확인하세요.');
+
+          if (!data.hasData || !data.payload) {
+            el('setupView').classList.add('hidden');
+            el('dashboardView').classList.add('hidden');
+            el('fetchError').textContent = '연결은 정상입니다. 아직 동기화된 요약 데이터가 없어요. 본인 앱에서 [지금 동기화]를 한 번 눌러주세요.';
+            el('fetchError').classList.remove('hidden');
+            return;
+          }
+          try { localStorage.setItem(CACHE_PAYLOAD_KEY, JSON.stringify(data.payload)); } catch (_) {}
+          renderPayload(data.payload);
+        } catch (err) {
+          let cached = null;
+          try { cached = JSON.parse(localStorage.getItem(CACHE_PAYLOAD_KEY) || 'null'); } catch (_) {}
+          if (cached) {
+            renderPayload(cached);
+            el('fetchError').textContent = '최신 데이터를 불러오지 못해 마지막 저장 화면을 표시 중입니다. (' + err.message + ')';
+            el('fetchError').classList.remove('hidden');
+          } else {
+            el('fetchError').textContent = '데이터를 불러오지 못했습니다. 링크가 만료되었거나 인터넷 연결을 확인해주세요. (' + err.message + ')';
+            el('fetchError').classList.remove('hidden');
+            el('setupView').classList.remove('hidden');
+          }
+        } finally {
+          btn.classList.remove('spinning');
+        }
+      }
+
+      /* --- Events --- */
+      el('refreshBtn').addEventListener('click', () => fetchLatest(true));
+      el('connectBtn').addEventListener('click', () => {
+        const parsed = parseShareParamsFromString(el('pasteLinkInput').value);
+        if (!parsed) {
+          el('setupError').textContent = '올바른 리듬 노트 공유 링크 형식이 아닙니다. Apps Script 주소(script.google.com)와 읽기 키가 포함된 전체 링크를 붙여넣어 주세요.';
+          el('setupError').classList.remove('hidden');
+          return;
+        }
+        el('setupError').classList.add('hidden');
+        saveCfg(parsed);
+        el('pasteLinkInput').value = '';
+        fetchLatest(true);
+      });
+      el('changeLinkBtn').addEventListener('click', () => {
+        if (confirm('현재 연결된 공유 링크 정보를 지우고 새로 입력할까요?')) {
+          clearCfg();
+          showSetup('');
+        }
+      });
+      el('prevMonthBtn').addEventListener('click', () => {
+        state.calMonth -= 1;
+        if (state.calMonth < 0) { state.calMonth = 11; state.calYear -= 1; }
+        renderCalendar();
+      });
+      el('nextMonthBtn').addEventListener('click', () => {
+        state.calMonth += 1;
+        if (state.calMonth > 11) { state.calMonth = 0; state.calYear += 1; }
+        renderCalendar();
+      });
+      el('todayMonthBtn').addEventListener('click', () => {
+        const now = new Date();
+        state.calYear = now.getFullYear();
+        state.calMonth = now.getMonth();
+        renderCalendar();
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && state.cfg) {
+          fetchLatest(false);
+        }
+      });
+
+      /* --- Boot --- */
+      (async function init() {
+        const cfg = await loadInitialCfg();
+        if (!cfg) {
+          showSetup('');
+          return;
+        }
+        state.cfg = cfg;
+        try {
+          const cached = JSON.parse(localStorage.getItem(CACHE_PAYLOAD_KEY) || 'null');
+          if (cached) renderPayload(cached);
+        } catch (_) {}
+        fetchLatest(true);
+      })();
+    })();
+  </script>
+</body>
+</html>
